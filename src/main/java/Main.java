@@ -3,9 +3,13 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 import com.google.gson.Gson;
 
+import model.NasaEndpoint;
 import model.NeoFeedResponse;
 
 public class Main {
@@ -19,7 +23,7 @@ public class Main {
     }
 
     // MENU
-    public static void exibirMenu() {
+    static void exibirMenu() {
         System.out.println("============================================");
         System.out.println("ASTEROID MONITOR");
         System.out.println("Near Earth Objects Monitoring System");
@@ -42,64 +46,83 @@ public class Main {
         System.out.println("Selecione uma opção: ");
     }
 
-     // NasaApi.java
-     //static JsonObject consultarDetalhes(String id);
-     static NeoFeedResponse consultarPeriodo(String API_KEY, LocalDate inicio, LocalDate fim) {
-        String query = "https://api.nasa.gov/neo/rest/v1/feed?start_date=" + inicio + "&end_date=" + fim + "&api_key=" + API_KEY;
-
+    // NasaApi.java
+    //static JsonObject consultarDetalhes(String id);
+    static NeoFeedResponse consultarPeriodo(String API_KEY, LocalDate inicio, LocalDate fim) {
+        String query = NasaEndpoint.NEO_FEED.montarUrl(API_KEY, inicio, fim);
+        
         String jsonDaNasa = httpRequest(query);
 
         Gson gson = new Gson();
         NeoFeedResponse resposta = gson.fromJson(jsonDaNasa, NeoFeedResponse.class);
 
         return resposta;
-     };
+    }
 
-    /*// Asteroides.java
+    /*// Asteroides
     static List<Aproximacao> interpretarFeed(JsonObject json, LocalDate inicio, LocalDate fim);
     static List<Aproximacao> filtrarPerigosos(List<Aproximacao> dados);
     static List<Aproximacao> ordenarPorVelocidade(List<Aproximacao> dados);
     static List<Aproximacao> ordenarPorDistancia(List<Aproximacao> dados);
     static List<Asteroide> ordenarPorDiametro(List<Asteroide> dados);
 
-    // Estatisticas.java
+    // Estatisticas
     static void exibirRelatorio(Consulta consulta);
     static void comparar(Aproximacao a, Aproximacao b);
 
-    // Desempenho.java
+    // Desempenho
     static void registrar(TentativaHttp tentativa);
-    static void exibirMetricas();
+    static void exibirMetricas(); */
 
-    // Utilidades.java
-    static boolean validarPeriodo(LocalDate inicio, LocalDate fim); */
-    public static String httpRequest(String query) {
-            String url = query;
-    
-            try {
-                // 1. Cria o cliente HTTP
-                HttpClient client = HttpClient.newHttpClient();
-    
-                // 2. Monta a requisição (GET)
-                HttpRequest request = HttpRequest.newBuilder()
-                        .uri(URI.create(url))
-                        .GET()
-                        .build();
-    
-                // 3. Envia a requisição e recebe a resposta como String (JSON)
-                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-    
-                // 4. Verifica o código de status (200 = Sucesso)
-                if (response.statusCode() == 200) {                
-                    return response.body();
-                } else {
-                    System.out.println("Erro na consulta à API. Código HTTP: " + response.statusCode());
-                    return null;
-                }
-    
-            } catch (Exception e) {
-                System.out.println("Falha ao conectar na API: " + e.getMessage());
+    // Utilidades
+    static boolean validarData(String data) {
+        DateTimeFormatter formatter = DateTimeFormatter
+            .ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+
+        try {
+            LocalDate.parse(data, formatter);
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+    static boolean validarPeriodo(LocalDate inicio, LocalDate fim) {
+        LocalDate hoje = LocalDate.now();
+
+        return inicio != null
+            && fim != null
+            && !inicio.isAfter(fim)
+            && !fim.isAfter(hoje);
+    }
+    static String httpRequest(String query) {
+        String url = query;
+
+        try {
+            // 1. Cria o cliente HTTP
+            HttpClient client = HttpClient.newHttpClient();
+
+            // 2. Monta a requisição (GET)
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .GET()
+                    .build();
+
+            // 3. Envia a requisição e recebe a resposta como String (JSON)
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            // 4. Verifica o código de status (200 = Sucesso)
+            if (response.statusCode() == 200) {                
+                return response.body();
+            } else {
+                System.out.println("Erro na consulta à API. Código HTTP: " + response.statusCode());
                 return null;
             }
+
+        } catch (Exception e) {
+            System.out.println("Falha ao conectar na API: " + e.getMessage());
+            return null;
         }
+    }
 }
 

@@ -521,9 +521,9 @@ Documentar materiais e métodos (JDK, IDE, bibliotecas, máquina e conexão), al
 
 ### Fase 2 — Integração e processamento
 
-- [ ] Implementar validação de datas e consulta por período.
+- [x] Implementar validação de datas e consulta por período.
 - [ ] Implementar tratamento de erros e registro de latência.
-- [ ] Interpretar JSON e montar estruturas de dados.
+- [x] Interpretar JSON e montar estruturas de dados.
 - [ ] Filtrar aproximações relevantes e tratar duplicidades e campos ausentes.
 - [ ] Implementar listagem, detalhes, filtro e extremos.
 
