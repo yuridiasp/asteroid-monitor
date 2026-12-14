@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 // Classe raiz da resposta
-public record NeoFeedResponse(
+public record   NeoFeedResponse(
     @SerializedName("element_count") int totalElementos,
     @SerializedName("near_earth_objects") Map<String, List<Asteroide>> asteroidesPorData
 ) {}

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.function.Function;
 
 import com.google.gson.Gson;
 
@@ -75,6 +76,19 @@ public class Main {
     static void exibirMetricas(); */
 
     // Utilidades
+    static double calculaLatencia(String query, Function<String, String> httpRequest) {
+        long inicio = System.nanoTime();
+        double latenciaMs = 0;
+        try {
+            String result = httpRequest(query);
+            System.out.println(result);
+        } catch (Exception e) {
+            System.out.println("Houve um erro: " + e);
+        } finally {
+            latenciaMs = (System.nanoTime() - inicio) / 1_000_000.0;
+        }
+        return latenciaMs;
+    }
     static boolean validarData(String data) {
         DateTimeFormatter formatter = DateTimeFormatter
             .ofPattern("dd/MM/uuuu")
