@@ -14,7 +14,7 @@ Sistema de monitoramento e análise de asteroides próximos à Terra, desenvolvi
 | Professor | Paulo do Amaral Costa |
 | Atividade | Atividade Pedagógica Orientada (APO) |
 | Modalidade | Trabalho em grupo |
-| Entrega | 17/12/2026, via Classroom |
+| Entrega | 04/01/2027, via Classroom |
 | Integrantes | Yuri Dias Pereira Gomes |
 
 A atividade exige a implementação e o teste de um cliente Java de console, com lógica estruturada, que consuma API pública por meio de HttpClient e Jackson ou Gson. Também prevê organização dos resultados dos testes, análise qualitativa e quantitativa, incluindo latência média, e entrega de código-fonte e vídeo demonstrativo.

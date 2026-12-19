@@ -1,4 +1,4 @@
-package model;
+package br.edu.ifs.ads.logica.asteroidmonitor.model;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;

@@ -1,4 +1,4 @@
-package model;
+package br.edu.ifs.ads.logica.asteroidmonitor.model;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.List;

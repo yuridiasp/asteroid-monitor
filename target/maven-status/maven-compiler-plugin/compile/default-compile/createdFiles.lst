@@ -1,0 +1,9 @@
+br\edu\ifs\ads\logica\asteroidmonitor\model\NasaEndpoint.class
+br\edu\ifs\ads\logica\asteroidmonitor\model\Aproximacao.class
+br\edu\ifs\ads\logica\asteroidmonitor\model\Asteroide.class
+br\edu\ifs\ads\logica\asteroidmonitor\model\Velocidade.class
+br\edu\ifs\ads\logica\asteroidmonitor\model\DiametroEstimado.class
+br\edu\ifs\ads\logica\asteroidmonitor\model\NeoFeedResponse.class
+br\edu\ifs\ads\logica\asteroidmonitor\model\Distancia.class
+br\edu\ifs\ads\logica\asteroidmonitor\model\FaixaDiametro.class
+br\edu\ifs\ads\logica\asteroidmonitor\App.class
