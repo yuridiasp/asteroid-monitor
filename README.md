@@ -133,17 +133,38 @@ Exemplo reduzido, com valores **fictícios**, para desenvolvimento e testes (nã
         "name": "Objeto de teste",
         "absolute_magnitude_h": 22.0,
         "estimated_diameter": {
+          "kilometers": {
+            "estimated_diameter_min": 0.1,
+            "estimated_diameter_max": 0.2
+          },
           "meters": {
             "estimated_diameter_min": 100.0,
             "estimated_diameter_max": 200.0
+          },
+          "miles": {
+            "estimated_diameter_min": 0.0621371,
+            "estimated_diameter_max": 0.1242742
+          },
+          "feet": {
+            "estimated_diameter_min": 328.084,
+            "estimated_diameter_max": 656.168
           }
         },
         "is_potentially_hazardous_asteroid": false,
         "close_approach_data": [
           {
             "close_approach_date": "2026-12-12",
-            "relative_velocity": { "kilometers_per_hour": "42000.0" },
-            "miss_distance": { "kilometers": "3500000.0" },
+            "relative_velocity": {
+              "kilometers_per_second": "11.6666667",
+              "kilometers_per_hour": "42000.0",
+              "miles_per_hour": "26097.59"
+            },
+            "miss_distance": {
+              "astronomical": "0.023396",
+              "lunar": "9.10104",
+              "kilometers": "3500000.0",
+              "miles": "2174799.1"
+            },
             "orbiting_body": "Earth"
           }
         ]
@@ -151,6 +172,7 @@ Exemplo reduzido, com valores **fictícios**, para desenvolvimento e testes (nã
     ]
   }
 }
+
 ```
 
 ### 6.2. Tratamento HTTP

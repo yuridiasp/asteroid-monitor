@@ -21,16 +21,21 @@ import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
 
 public class App {
     public static void main(String[] args) {
+        final int janelaBusca = 7;
         /* final String API_KEY = System.getenv("NASA_API_KEY");
         final LocalDate START_DATE = LocalDate.of(2026, 12, 10);
         final LocalDate END_DATE = LocalDate.of(2026, 12, 12); */
-        //NeoFeedResponse response = CriarJSONFicticio();
+        //NeoFeedResponse response = RetornaJSONFicticio();
         //exibirAsteroid(response);
-        System.out.println(validarPeriodo("abc", "15/12/2026"));
+        try {
+            System.out.println(validarPeriodo("abc", "15/12/2026", janelaBusca));
+        } catch (Exception e) {
+            System.out.println(e);
+        }
     }
 
-    static NeoFeedResponse CriarJSONFicticio() {
-        String json = "{\"element_count\": 1,\"near_earth_objects\": {\"2026-12-12\": [{\"id\": \"123456\",\"name\": \"Objeto de teste\",\"absolute_magnitude_h\": 22.0,\"estimated_diameter\": {\"meters\": {\"estimated_diameter_min\": 100.0,\"estimated_diameter_max\": 200.0}},\"is_potentially_hazardous_asteroid\": false,\"close_approach_data\": [{\"close_approach_date\": \"2026-12-12\",\"relative_velocity\": {\"kilometers_per_hour\": \"42000.0\" },\"miss_distance\": {\"kilometers\": \"3500000.0\" },\"orbiting_body\": \"Earth\"}]}]}}";
+    static NeoFeedResponse RetornaJSONFicticio() {
+        final String json = "{\"element_count\": 1,\"near_earth_objects\": {\"2026-12-12\": [{\"id\": \"123456\",\"name\": \"Objeto de teste\",\"absolute_magnitude_h\": 22.0,\"estimated_diameter\": {\"kilometers\": {\"estimated_diameter_min\": 0.1,\"estimated_diameter_max\": 0.2},\"meters\": {\"estimated_diameter_min\": 100.0,\"estimated_diameter_max\": 200.0},\"miles\": {\"estimated_diameter_min\": 0.0621371,\"estimated_diameter_max\": 0.1242742},\"feet\": {\"estimated_diameter_min\": 328.084,\"estimated_diameter_max\": 656.168}},\"is_potentially_hazardous_asteroid\": false,\"close_approach_data\": [{\"close_approach_date\": \"2026-12-12\",\"relative_velocity\": {\"kilometers_per_second\": \"11.6666667\",\"kilometers_per_hour\": \"42000.0\",\"miles_per_hour\": \"26097.59\"},\"miss_distance\": {\"astronomical\": \"0.023396\",\"lunar\": \"9.10104\",\"kilometers\": \"3500000.0\",\"miles\": \"2174799.1\"},\"orbiting_body\": \"Earth\"}]}]}}";
         Gson gson = new Gson();
         NeoFeedResponse jsonResult = gson.fromJson(json, NeoFeedResponse.class);
         
@@ -124,7 +129,7 @@ public class App {
     static void exibirMetricas(); */
 
     // Utilidades
-    static double calculaLatencia(String query, Function<String, String> httpRequest) {
+    public static double calculaLatencia(String query, Function<String, String> httpRequest) {
         long inicio = System.nanoTime();
         double latenciaMs = 0;
         try {
@@ -137,8 +142,7 @@ public class App {
         }
         return latenciaMs;
     }
-
-    static LocalDate converterStringToDate(String data) {
+    public static LocalDate converterStringToDate(String data) {
         DateTimeFormatter formatter = DateTimeFormatter
             .ofPattern("dd/MM/uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
@@ -149,43 +153,27 @@ public class App {
             return null;
         }
     }
-    public static boolean validarPeriodo(String inicio, String fim) {
+    public static boolean validarPeriodo(String inicio, String fim, int janelaBusca) {
         LocalDate inicioLocalDate = converterStringToDate(inicio);
         LocalDate fimLocalDate = converterStringToDate(fim);
         
-        return validarPeriodo(inicioLocalDate, fimLocalDate);
+        return validarPeriodo(inicioLocalDate, fimLocalDate, janelaBusca);
     }
-    static boolean validarPeriodo(LocalDate inicio, LocalDate fim) {
-        if(inicio == null) {
-            System.out.println("Data de início do período inválida");
-            return false;
-        }
-        if(fim == null) {
-            System.out.println("Data de fim do período inválida");
-            return false;
-        }
-        
-        if (fim.isAfter(LocalDate.now())) {
-            System.out.println("Data fim não pode posterior a data de hoje");
-            return false;
-        }
+    public static boolean validarPeriodo(LocalDate inicio, LocalDate fim, int janelaBusca) {
+        if(inicio == null)
+            throw new IllegalArgumentException("Data de início do período inválida");
+        if(fim == null)
+            throw new IllegalArgumentException("Data de fim do período inválida");
+        if (fim.isBefore(inicio))
+            throw new IllegalArgumentException("Data de início não pode ser posterior à data de fim do período.");
+        if (fim.isAfter(LocalDate.now()))
+            throw new IllegalArgumentException("Data de fim não pode ser posterior à data de hoje.");
 
-        final int janelaBusca = 7;
         long diferencaEntreDatas = ChronoUnit.DAYS.between(inicio, fim);
-        
-        if(diferencaEntreDatas > janelaBusca) {
-            System.out.println("Período informado é superior ao limite de " + janelaBusca + " dias entre as datas.");
-            return false;
-        }
 
-        if(diferencaEntreDatas < 0) {
-            System.out.println("Data de início não pode ser posterior à data de fim do período.");
-            return false;
-        }
-
-        return true;
+        return diferencaEntreDatas < janelaBusca;
     }
-    static String httpRequest(String query) {
+    public static String httpRequest(String query) {
         String url = query;
 
         try {
