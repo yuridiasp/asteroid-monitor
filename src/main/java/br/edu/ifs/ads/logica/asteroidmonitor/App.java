@@ -10,28 +10,80 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.function.Function;
+import java.util.Scanner;
 
 import com.google.gson.Gson;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Aproximacao;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Asteroide;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NasaEndpoint;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
 
 public class App {
     public static void main(String[] args) {
         final int janelaBusca = 7;
-        /* final String API_KEY = System.getenv("NASA_API_KEY");
-        final LocalDate START_DATE = LocalDate.of(2026, 12, 10);
-        final LocalDate END_DATE = LocalDate.of(2026, 12, 12); */
-        //NeoFeedResponse response = RetornaJSONFicticio();
-        //exibirAsteroid(response);
-        try {
-            System.out.println(validarPeriodo("abc", "15/12/2026", janelaBusca));
+        final String API_KEY = System.getenv("NASA_API_KEY");
+        int option;
+        Scanner leia = new Scanner(System.in);
+
+        do {
+            exibirMenu();
+            option = leia.nextInt();
+            switch (option) {
+                case 1:
+                    System.out.println("1 - Consultar asteroides por período");
+                    break;
+                case 2:
+                    System.out.println("2 - Listar asteroides encontrados");
+                    
+                    break;
+                case 3:
+                    System.out.println("3 - Consultar detalhes de um asteroide");
+                    
+                    break;
+                case 4:
+                    System.out.println("4 - Listar asteroides potencialmente perigosos");
+                    
+                    break;
+                case 5:
+                    System.out.println("5 - Rankings de asteroides");
+                    
+                    break;
+                case 6:
+                    System.out.println("6 - Comparar asteroides");
+                    
+                    break;
+                case 7:
+                    System.out.println("7 - Relatório estatístico");
+                    
+                    break;
+                case 8:
+                    System.out.println("8 - Desempenho da API");
+                    
+                    break;
+                default:
+                    System.out.println("Opção inválida!");
+                    break;
+            }
+        } while(option != 0);
+        
+        leia.close();
+
+        System.out.println("===================[ FIM ]==================");
+        /* try {
+            final String START_DATE = "12/12/2026";
+            final String END_DATE = "12/12/2026";
+            boolean isValidPeriod = validarPeriodo(START_DATE, END_DATE, janelaBusca);
+            
+            if (isValidPeriod) {
+                Consulta consulta = consultarPeriodo(API_KEY, converterStringToDate(START_DATE), converterStringToDate(END_DATE));
+                //exibirAsteroid(consulta.getResponse());
+                System.out.println(consulta.toString());
+            }
         } catch (Exception e) {
             System.out.println(e);
-        }
+        } */
     }
 
     static NeoFeedResponse RetornaJSONFicticio() {
@@ -52,15 +104,15 @@ public class App {
         System.out.println("[ONLINE] Serviço NASA NeoWs conectado");
         System.out.println("");
         System.out.println("");
-        System.out.println("01 - Consultar asteroides por período");
-        System.out.println("02 - Listar asteroides encontrados");
-        System.out.println("03 - Consultar detalhes de um asteroide");
-        System.out.println("04 - Listar asteroides potencialmente perigosos");
-        System.out.println("05 - Rankings de asteroides");
-        System.out.println("06 - Comparar asteroides");
-        System.out.println("07 - Relatório estatístico");
-        System.out.println("08 - Desempenho da API");
-        System.out.println("00 - Encerrar aplicação");
+        System.out.println("1 - Consultar asteroides por período");
+        System.out.println("2 - Listar asteroides encontrados");
+        System.out.println("3 - Consultar detalhes de um asteroide");
+        System.out.println("4 - Listar asteroides potencialmente perigosos");
+        System.out.println("5 - Rankings de asteroides");
+        System.out.println("6 - Comparar asteroides");
+        System.out.println("7 - Relatório estatístico");
+        System.out.println("8 - Desempenho da API");
+        System.out.println("0 - Encerrar aplicação");
         System.out.println("");
         System.out.println("============================================");
         System.out.println("Selecione uma opção: ");
@@ -68,15 +120,20 @@ public class App {
 
     // NasaApi
     //static JsonObject consultarDetalhes(String id);
-    static NeoFeedResponse consultarPeriodo(String API_KEY, LocalDate inicio, LocalDate fim) {
-        String query = NasaEndpoint.NEO_FEED.montarUrl(API_KEY, inicio, fim);
+    static Consulta consultarPeriodo(String API_KEY, LocalDate inicio, LocalDate fim) {
+        Consulta consulta = new Consulta(NasaEndpoint.NEO_FEED);
+        consulta.addParams("inicio", inicio.toString());
+        consulta.addParams("fim", fim.toString());
         
-        String jsonDaNasa = httpRequest(query);
+        String url = consulta.getEndpoint().montarUrl(API_KEY, consulta.getParams());
+        
+        String jsonDaNasa = httpGetRequest(consulta, url);
 
         Gson gson = new Gson();
         NeoFeedResponse resposta = gson.fromJson(jsonDaNasa, NeoFeedResponse.class);
+        consulta.setResponse(resposta);
 
-        return resposta;
+        return consulta;
     }
 
     // UI
@@ -129,19 +186,6 @@ public class App {
     static void exibirMetricas(); */
 
     // Utilidades
-    public static double calculaLatencia(String query, Function<String, String> httpRequest) {
-        long inicio = System.nanoTime();
-        double latenciaMs = 0;
-        try {
-            String result = httpRequest(query);
-            System.out.println(result);
-        } catch (Exception e) {
-            System.out.println("Houve um erro: " + e);
-        } finally {
-            latenciaMs = (System.nanoTime() - inicio) / 1_000_000.0;
-        }
-        return latenciaMs;
-    }
     public static LocalDate converterStringToDate(String data) {
         DateTimeFormatter formatter = DateTimeFormatter
             .ofPattern("dd/MM/uuuu")
@@ -173,8 +217,11 @@ public class App {
 
         return diferencaEntreDatas < janelaBusca;
     }
-    public static String httpRequest(String query) {
-        String url = query;
+    public static String httpGetRequest(Consulta consulta, String url) {
+        long inicio = System.nanoTime();
+        double latenciaMs = 0;
+        String result = null;
+        consulta.setSuccess(false);
 
         try {
             // 1. Cria o cliente HTTP
@@ -189,18 +236,25 @@ public class App {
             // 3. Envia a requisição e recebe a resposta como String (JSON)
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
+            consulta.setHttpCode(response.statusCode());
+
             // 4. Verifica o código de status (200 = Sucesso)
-            if (response.statusCode() == 200) {                
-                return response.body();
+            if (response.statusCode() == 200) {
+                consulta.setSuccess(true);
+                result = response.body();
             } else {
                 System.out.println("Erro na consulta à API. Código HTTP: " + response.statusCode());
-                return null;
             }
 
         } catch (Exception e) {
             System.out.println("Falha ao conectar na API: " + e.getMessage());
-            return null;
+        } finally {
+            latenciaMs = (System.nanoTime() - inicio) / 1_000_000.0;
         }
+
+        consulta.setLatencia(latenciaMs);
+
+        return result;
     }
 }
 
