@@ -24,66 +24,114 @@ public class App {
     public static void main(String[] args) {
         final int janelaBusca = 7;
         final String API_KEY = System.getenv("NASA_API_KEY");
-        int option;
+        int option = -1;
         Scanner leia = new Scanner(System.in);
-
+        Consulta consulta = null;
         do {
-            exibirMenu();
-            option = leia.nextInt();
-            switch (option) {
-                case 1:
-                    System.out.println("1 - Consultar asteroides por período");
-                    break;
-                case 2:
-                    System.out.println("2 - Listar asteroides encontrados");
-                    
-                    break;
-                case 3:
-                    System.out.println("3 - Consultar detalhes de um asteroide");
-                    
-                    break;
-                case 4:
-                    System.out.println("4 - Listar asteroides potencialmente perigosos");
-                    
-                    break;
-                case 5:
-                    System.out.println("5 - Rankings de asteroides");
-                    
-                    break;
-                case 6:
-                    System.out.println("6 - Comparar asteroides");
-                    
-                    break;
-                case 7:
-                    System.out.println("7 - Relatório estatístico");
-                    
-                    break;
-                case 8:
-                    System.out.println("8 - Desempenho da API");
-                    
-                    break;
-                default:
-                    System.out.println("Opção inválida!");
-                    break;
+            try {
+                limpaTela();
+                exibirMenu(consulta);
+                String entrada = leia.nextLine().trim();
+                option = Integer.parseInt(entrada);
+                boolean forceClose = false;
+                switch (option) {
+                    case 1:
+                        limpaTela();
+                        boolean isInvalidPeriod = true;
+                        do {
+                            LocalDate START_DATE = null, END_DATE = null;
+                            START_DATE = LerData("Informe a data inicial de busca no formato DD/MM/YYYY:", leia);
+        
+                            if (START_DATE == null)
+                                forceClose = true;
+                            
+                            if(!forceClose) {
+                                END_DATE = LerData("Informe a data final de busca no formato DD/MM/YYYY:", leia);
+                                
+                                if (END_DATE == null)
+                                    forceClose = true;
+        
+                                if(!forceClose) {
+                                    isInvalidPeriod = !validarPeriodo(START_DATE, END_DATE, janelaBusca);
+                                    System.out.println("Realizando busca... Favor aguarde!");
+                                    consulta = consultarPeriodo(consulta, API_KEY, START_DATE, END_DATE);
+                                }
+                            }
+                        } while (isInvalidPeriod && !forceClose);
+                        if (consulta != null) {
+                            limpaTela();
+                            System.out.println(consulta.toString());;
+                            aguardarEnter(leia);
+                        }
+                        break;
+                    case 2:
+                        limpaTela();
+                        if(consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
+                        } else {
+                            exibirAsteroid(consulta.getResponse());
+                        }
+                        aguardarEnter(leia);
+                        break;
+                    case 3:
+                        limpaTela();
+                        System.out.println("3 - Consultar detalhes de um asteroide");
+                        aguardarEnter(leia);
+                        break;
+                    case 4:
+                        limpaTela();
+                        System.out.println("4 - Listar asteroides potencialmente perigosos");
+                        aguardarEnter(leia);
+                        break;
+                    case 5:
+                        limpaTela();
+                        System.out.println("5 - Rankings de asteroides");
+                        aguardarEnter(leia);
+                        break;
+                    case 6:
+                        limpaTela();
+                        System.out.println("6 - Comparar asteroides");
+                        aguardarEnter(leia);
+                        break;
+                    case 7:
+                        limpaTela();
+                        System.out.println("7 - Relatório estatístico");
+                        aguardarEnter(leia);
+                        break;
+                    case 8:
+                        limpaTela();
+                        System.out.println("8 - Desempenho da API");
+                        aguardarEnter(leia);
+                        break;
+                    case 9:
+                        limpaTela();
+                        System.out.println("9 - Comparar dimensoes");
+                        aguardarEnter(leia);
+                        break;
+                    case 10:
+                        limpaTela();
+                        System.out.println("10 - Historico de aproximacoes");
+                        aguardarEnter(leia);
+                        break;
+                    case 0:
+                        limpaTela();
+                        System.out.println("===================[ FIM ]==================");
+                        break;
+                    default:
+                        limpaTela();
+                        System.out.println("Opção inválida!");
+                        aguardarEnter(leia);
+                        break;
+                }
+            } catch (Exception e) {
+                limpaTela();
+                System.out.println("Opção inválida! Digite apenas o número.");
+                aguardarEnter(leia);
+                limpaTela();
             }
         } while(option != 0);
         
         leia.close();
-
-        System.out.println("===================[ FIM ]==================");
-        /* try {
-            final String START_DATE = "12/12/2026";
-            final String END_DATE = "12/12/2026";
-            boolean isValidPeriod = validarPeriodo(START_DATE, END_DATE, janelaBusca);
-            
-            if (isValidPeriod) {
-                Consulta consulta = consultarPeriodo(API_KEY, converterStringToDate(START_DATE), converterStringToDate(END_DATE));
-                //exibirAsteroid(consulta.getResponse());
-                System.out.println(consulta.toString());
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } */
     }
 
     static NeoFeedResponse RetornaJSONFicticio() {
@@ -95,7 +143,7 @@ public class App {
     }
 
     // MENU
-    static void exibirMenu() {
+    static void exibirMenu(Consulta consulta) {
         System.out.println("============================================");
         System.out.println("ASTEROID MONITOR");
         System.out.println("Near Earth Objects Monitoring System");
@@ -103,6 +151,12 @@ public class App {
         System.out.println("");
         System.out.println("[ONLINE] Serviço NASA NeoWs conectado");
         System.out.println("");
+        
+        if(consulta == null) 
+            System.out.println("[CONSULTA]: Vazio");
+        else
+            System.out.println("[CONSULTA]: " + consulta.getResponse().totalElementos() + " elemento(s) encontrados.");
+        
         System.out.println("");
         System.out.println("1 - Consultar asteroides por período");
         System.out.println("2 - Listar asteroides encontrados");
@@ -112,6 +166,8 @@ public class App {
         System.out.println("6 - Comparar asteroides");
         System.out.println("7 - Relatório estatístico");
         System.out.println("8 - Desempenho da API");
+        System.out.println("9 - Comparar dimensoes");
+        System.out.println("10 - Historico de aproximacoes");
         System.out.println("0 - Encerrar aplicação");
         System.out.println("");
         System.out.println("============================================");
@@ -120,7 +176,7 @@ public class App {
 
     // NasaApi
     //static JsonObject consultarDetalhes(String id);
-    static Consulta consultarPeriodo(String API_KEY, LocalDate inicio, LocalDate fim) {
+    static Consulta consultarPeriodo(Consulta currentConsulta, String API_KEY, LocalDate inicio, LocalDate fim) {
         Consulta consulta = new Consulta(NasaEndpoint.NEO_FEED);
         consulta.addParams("inicio", inicio.toString());
         consulta.addParams("fim", fim.toString());
@@ -131,6 +187,10 @@ public class App {
 
         Gson gson = new Gson();
         NeoFeedResponse resposta = gson.fromJson(jsonDaNasa, NeoFeedResponse.class);
+
+        if(!consulta.getSuccess())
+            return currentConsulta;
+        
         consulta.setResponse(resposta);
 
         return consulta;
@@ -139,6 +199,9 @@ public class App {
     // UI
         // exibir o ID, o nome, o diâmetro, a velocidade, a distância e a classificação de perigo
     static void exibirAsteroid(NeoFeedResponse response) {
+        DateTimeFormatter formatter = DateTimeFormatter
+            .ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
         List<Asteroide> todosAsteroides = response.asteroidesPorData()
             .values()
             .stream()
@@ -147,26 +210,34 @@ public class App {
 
         for (int i = 0; i < todosAsteroides.size(); i++) {
             Asteroide asteroide = todosAsteroides.get(i);
-            System.out.println("=============[ " + asteroide.nome()  + " ]=============");
-            System.out.println("ID: " + asteroide.id());
-            System.out.println("Diametro mínimo (m): " + asteroide.diametro().metros().minimo());
-            System.out.println("Diametro máximo (m): " + asteroide.diametro().metros().maximo());
-            System.out.println("Perigoso: " + asteroide.perigoso());
+            double diametro = (asteroide.diametro() != null) ? (asteroide.diametro().quilometros().minimo() + asteroide.diametro().quilometros().maximo()) / 2 : 0.0;
+            String classificacao = asteroide.perigoso() ? "Potencialmente Perigoso" : "Seguro";
+
+            if(i == 0)
+                System.out.println("==========================================");
+            System.out.println(String.format("ID: %s | Nome: %s\n", asteroide.id(), asteroide.nome()));
+            System.out.println(String.format("Diâmetro Médio: %.2f km\n", diametro));
+            System.out.println(String.format("Classificação: %s\n", classificacao));
             
             // Listar aproximações
             List<Aproximacao> aproximacoes = asteroide.aproximacoes();
-            if (aproximacoes.size() > 0) {
-                System.out.println("=============[ Aproximações ]=============");
-            }
-            for (int j = 0; j < aproximacoes.size(); j++) {
-                System.out.println("Data (yyyy-mm-dd): " + aproximacoes.get(j).data());
-                System.out.println("Velocidade (km/h): " + aproximacoes.get(j).velocidade().kmPorHora());
-                System.out.println("Distância (km): " + aproximacoes.get(j).distancia().quilometros());
-                if (j < aproximacoes.size() - 1) {
-                    System.out.println("---");
+            if (aproximacoes.size() == 0)
+                System.out.println("Aproximações: Nenhuma registrada no período.\n");
+            else
+                for (int j = 0; j < aproximacoes.size(); j++) {
+                    LocalDate data = LocalDate.parse(aproximacoes.get(j).data());
+                    double velocidade = (aproximacoes.get(j).velocidade() != null) 
+                        ? Double.parseDouble(aproximacoes.get(j).velocidade().kmPorHora()) : 0.0;
+                    double distancia = (aproximacoes.get(j).distancia() != null) 
+                        ? Double.parseDouble(aproximacoes.get(j).distancia().quilometros()) : 0.0;
+                    System.out.println("  -> Data de Aproximação: " + data.format(formatter));
+                    System.out.println(String.format("     Velocidade Relativa: %,.2f km/h\n", velocidade));
+                    System.out.println(String.format("     Distância da Terra: %,.2f km\n", distancia));
+                    if (j < aproximacoes.size() - 1) {
+                        System.out.println("---");
+                    }
                 }
-            }
-            System.out.println("=============[ Fim Asteroide ]=============");
+            System.out.println("==========================================");
         }
     }
 
@@ -186,6 +257,31 @@ public class App {
     static void exibirMetricas(); */
 
     // Utilidades
+    public static void aguardarEnter(Scanner scanner) {
+        System.out.println("\nPressione ENTER para continuar...");
+        scanner.nextLine();
+    }
+    public static void limpaTela() {
+        System.out.print("\033[H\033[2J\033[3J");
+        System.out.flush();
+    }
+    public static LocalDate LerData(String initalMessage, Scanner sc) {
+        String input = null;
+        LocalDate date = null;
+
+        do {
+            limpaTela();
+            System.out.println(initalMessage + "(0 para cancelar)");
+            input = sc.nextLine();
+            date = converterStringToDate(input);
+            if(date == null && !input.equals("0")) {
+                System.out.println("Data informada é inválida!");
+                aguardarEnter(sc);
+            }
+        } while (date == null && !input.equals("0"));
+
+        return date;
+    }
     public static LocalDate converterStringToDate(String data) {
         DateTimeFormatter formatter = DateTimeFormatter
             .ofPattern("dd/MM/uuuu")

@@ -38,7 +38,7 @@ O programa tem finalidade educacional e informativa. Não realiza cálculos orbi
 | `ArrayList`, arrays e métodos estáticos | Organização e processamento dos dados |
 | `System.nanoTime()` | Medição de latência |
 | VS Code ou outra IDE | Desenvolvimento |
-| Git | Versionamento (opcional) |
+| Git | Versionamento |
 
 Java 21, Maven e Gson são escolhas técnicas do projeto, não exigências específicas de versão do professor. O HttpClient já integra o JDK; não é necessário adicionar uma dependência para ele.
 
@@ -544,7 +544,7 @@ Documentar materiais e métodos (JDK, IDE, bibliotecas, máquina e conexão), al
 ### Fase 2 — Integração e processamento
 
 - [x] Implementar validação de datas e consulta por período.
-- [ ] Implementar tratamento de erros e registro de latência.
+- [x] Implementar tratamento de erros e registro de latência.
 - [x] Interpretar JSON e montar estruturas de dados.
 - [ ] Filtrar aproximações relevantes e tratar duplicidades e campos ausentes.
 - [ ] Implementar listagem, detalhes, filtro e extremos.
@@ -582,7 +582,7 @@ A proposta prevê vídeo curto com exposição do código-fonte, bibliotecas tes
 ### Critérios de conclusão do MVP
 
 - [ ] Compila e executa conforme instruções.
-- [ ] Consome a API pública real com HttpClient e interpreta JSON com Gson.
+- [x] Consome a API pública real com HttpClient e interpreta JSON com Gson.
 - [ ] Permite consulta, listagem, detalhes, filtro, extremos e relatório.
 - [ ] Mede latência e registra falhas.
 - [ ] Trata entradas inválidas e dados ausentes.
