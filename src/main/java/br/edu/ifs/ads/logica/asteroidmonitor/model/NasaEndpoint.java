@@ -58,6 +58,10 @@ public enum NasaEndpoint {
         return BASE_URL + this.path + query;
     }
 
+    public String montarUrl(String apiKey, String id) {
+        return BASE_URL + this.path + id + "?api_key=" + encode(apiKey);
+    }
+
     private static String encode(String valor) {
         return URLEncoder.encode(valor, StandardCharsets.UTF_8);
     }

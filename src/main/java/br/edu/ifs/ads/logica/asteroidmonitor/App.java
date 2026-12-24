@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -19,20 +20,22 @@ import br.edu.ifs.ads.logica.asteroidmonitor.model.Asteroide;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NasaEndpoint;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.TestJson;
 
 public class App {
     public static void main(String[] args) {
         final int janelaBusca = 7;
         final String API_KEY = System.getenv("NASA_API_KEY");
-        int option = -1;
+        int option = 3;
         Scanner leia = new Scanner(System.in);
-        Consulta consulta = null;
+        Consulta consulta = new Consulta(null);
+        consulta.setResponse(TestJson.RetornaJSONFicticio());
         do {
             try {
                 limpaTela();
                 exibirMenu(consulta);
-                String entrada = leia.nextLine().trim();
-                option = Integer.parseInt(entrada);
+                //String entrada = leia.nextLine().trim();
+                //option = Integer.parseInt(entrada);
                 boolean forceClose = false;
                 switch (option) {
                     case 1:
@@ -69,18 +72,38 @@ public class App {
                         if(consulta == null) {
                             System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
                         } else {
-                            exibirAsteroid(consulta.getResponse());
+                            List<Asteroide> todosAsteroides = consulta.getResponse().asteroidesPorData()
+                                .values()
+                                .stream()
+                                .flatMap(List::stream)
+                                .toList();
+                            exibirAsteroids(todosAsteroides);
                         }
                         aguardarEnter(leia);
                         break;
                     case 3:
-                        limpaTela();
-                        System.out.println("3 - Consultar detalhes de um asteroide");
-                        aguardarEnter(leia);
+                        String id = "";
+                        do {
+                            limpaTela();
+                            System.out.println("Informe o ID do asteroide: ");
+                            id = leia.nextLine().trim().replaceAll("\\D", "");
+                            if (id.isBlank() || id.isEmpty()) {
+                                System.out.println("ID informado é inválido!");
+                                id = "";
+                                aguardarEnter(leia);
+                            }
+                        } while (id.isBlank() || id.isEmpty());
+                        if (!id.isBlank() && !id.isEmpty()) {
+                            limpaTela();
+                            consultarDetalhes(consulta, id, leia);
+                            aguardarEnter(leia);
+                            limpaTela();
+                        }
                         break;
                     case 4:
                         limpaTela();
-                        System.out.println("4 - Listar asteroides potencialmente perigosos");
+                        List<Asteroide> asteroidesPerigosos = filtrarPerigosos(consulta.getResponse());
+                        exibirAsteroids(asteroidesPerigosos);
                         aguardarEnter(leia);
                         break;
                     case 5:
@@ -133,15 +156,6 @@ public class App {
         
         leia.close();
     }
-
-    static NeoFeedResponse RetornaJSONFicticio() {
-        final String json = "{\"element_count\": 1,\"near_earth_objects\": {\"2026-12-12\": [{\"id\": \"123456\",\"name\": \"Objeto de teste\",\"absolute_magnitude_h\": 22.0,\"estimated_diameter\": {\"kilometers\": {\"estimated_diameter_min\": 0.1,\"estimated_diameter_max\": 0.2},\"meters\": {\"estimated_diameter_min\": 100.0,\"estimated_diameter_max\": 200.0},\"miles\": {\"estimated_diameter_min\": 0.0621371,\"estimated_diameter_max\": 0.1242742},\"feet\": {\"estimated_diameter_min\": 328.084,\"estimated_diameter_max\": 656.168}},\"is_potentially_hazardous_asteroid\": false,\"close_approach_data\": [{\"close_approach_date\": \"2026-12-12\",\"relative_velocity\": {\"kilometers_per_second\": \"11.6666667\",\"kilometers_per_hour\": \"42000.0\",\"miles_per_hour\": \"26097.59\"},\"miss_distance\": {\"astronomical\": \"0.023396\",\"lunar\": \"9.10104\",\"kilometers\": \"3500000.0\",\"miles\": \"2174799.1\"},\"orbiting_body\": \"Earth\"}]}]}}";
-        Gson gson = new Gson();
-        NeoFeedResponse jsonResult = gson.fromJson(json, NeoFeedResponse.class);
-        
-        return jsonResult;
-    }
-
     // MENU
     static void exibirMenu(Consulta consulta) {
         System.out.println("============================================");
@@ -175,7 +189,29 @@ public class App {
     }
 
     // NasaApi
-    //static JsonObject consultarDetalhes(String id);
+    static void consultarDetalhes(Consulta consulta, String id, Scanner sc) {
+        Asteroide asteroide = findAteroideByID(consulta, id);
+
+        if(asteroide == null) {
+            System.out.println("Asteroide não encontrado.");
+        } else {
+            List<Asteroide> foundList = new ArrayList<>();
+            foundList.add(asteroide);
+            System.out.println("==========================================");
+            System.out.println("    Asteroid " + id + " encontrado:");
+            exibirAsteroids(foundList);
+        }
+    }
+    static void consultarDetalhesNEOLOOKUP(String API_KEY, String id) {
+        Consulta consulta = new Consulta(NasaEndpoint.NEO_LOOKUP);
+        consulta.addParams("asteroid_id", id);
+        
+        String url = NasaEndpoint.NEO_LOOKUP.montarUrl(API_KEY, id);
+
+        String json = httpGetRequest(consulta, url);
+
+        System.out.println(json);
+    }
     static Consulta consultarPeriodo(Consulta currentConsulta, String API_KEY, LocalDate inicio, LocalDate fim) {
         Consulta consulta = new Consulta(NasaEndpoint.NEO_FEED);
         consulta.addParams("inicio", inicio.toString());
@@ -198,15 +234,10 @@ public class App {
 
     // UI
         // exibir o ID, o nome, o diâmetro, a velocidade, a distância e a classificação de perigo
-    static void exibirAsteroid(NeoFeedResponse response) {
+    static void exibirAsteroids(List<Asteroide> todosAsteroides) {
         DateTimeFormatter formatter = DateTimeFormatter
             .ofPattern("dd/MM/uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
-        List<Asteroide> todosAsteroides = response.asteroidesPorData()
-            .values()
-            .stream()
-            .flatMap(List::stream)
-            .toList();
 
         for (int i = 0; i < todosAsteroides.size(); i++) {
             Asteroide asteroide = todosAsteroides.get(i);
@@ -215,6 +246,7 @@ public class App {
 
             if(i == 0)
                 System.out.println("==========================================");
+            
             System.out.println(String.format("ID: %s | Nome: %s\n", asteroide.id(), asteroide.nome()));
             System.out.println(String.format("Diâmetro Médio: %.2f km\n", diametro));
             System.out.println(String.format("Classificação: %s\n", classificacao));
@@ -241,9 +273,35 @@ public class App {
         }
     }
 
-    /*// Asteroides
+    // Asteroides
+    static Asteroide findAteroideByID(Consulta consulta, String id) {
+        List<Asteroide> todosAsteroides = consulta.getResponse().asteroidesPorData()
+            .values()
+            .stream()
+            .flatMap(List::stream)
+            .toList();
+
+        for (int i = 0; i < todosAsteroides.size(); i++) {
+            if(todosAsteroides.get(i).id().equals(id))
+                return todosAsteroides.get(i);
+        }
+
+        return null;
+    }
+    static List<Asteroide> filtrarPerigosos(NeoFeedResponse dados) {
+        List<Asteroide> asteroidesPerigosos = new ArrayList<>();
+        dados.asteroidesPorData().forEach((t, u) -> {
+            u.forEach(a -> {
+                if(a.perigoso()) {
+                    asteroidesPerigosos.add(a);
+                }
+            });
+        });
+
+        return asteroidesPerigosos;
+    }
+    /*
     static List<Aproximacao> interpretarFeed(JsonObject json, LocalDate inicio, LocalDate fim);
-    static List<Aproximacao> filtrarPerigosos(List<Aproximacao> dados);
     static List<Aproximacao> ordenarPorVelocidade(List<Aproximacao> dados);
     static List<Aproximacao> ordenarPorDistancia(List<Aproximacao> dados);
     static List<Asteroide> ordenarPorDiametro(List<Asteroide> dados);
