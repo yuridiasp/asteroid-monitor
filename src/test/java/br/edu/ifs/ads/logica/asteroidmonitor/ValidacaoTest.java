@@ -20,7 +20,7 @@ public class ValidacaoTest {
     ) {
         assertEquals(
             expect,
-            App.validarPeriodo(inicio, fim, 7)
+            Utilidades.validarPeriodo(inicio, fim, 7)
         );
     }
 
@@ -37,7 +37,7 @@ public class ValidacaoTest {
     ) {
         assertThrows(
             IllegalArgumentException.class,
-            () -> App.validarPeriodo(inicio, fim, 7)
+            () -> Utilidades.validarPeriodo(inicio, fim, 7)
         );
     }
 
@@ -52,7 +52,7 @@ public class ValidacaoTest {
     ) {
         assertThrows(
             IllegalArgumentException.class,
-            () -> App.validarPeriodo(inicio, fim, 7)
+            () -> Utilidades.validarPeriodo(inicio, fim, 7)
         );
     }
 }
