@@ -160,7 +160,7 @@ public class TestJson {
                         "estimated_diameter_max": 393.700787402
                     }
                     },
-                    "is_potentially_hazardous_asteroid": false,
+                    "is_potentially_hazardous_asteroid": null,
                     "close_approach_data": [
                     {
                         "close_approach_date": "2026-12-13",
@@ -287,7 +287,7 @@ public class TestJson {
                         "estimated_diameter_max": 1049.868766404
                     }
                     },
-                    "is_potentially_hazardous_asteroid": true,
+                    "is_potentially_hazardous_asteroid": null,
                     "close_approach_data": [
                     {
                         "close_approach_date": "2026-12-15",
@@ -371,7 +371,6 @@ public class TestJson {
                         "estimated_diameter_max": 918.635170604
                     }
                     },
-                    "is_potentially_hazardous_asteroid": true,
                     "close_approach_data": [
                     {
                         "close_approach_date": "2026-12-16",

@@ -82,7 +82,7 @@ public class App {
                         break;
                     case 4:
                         Utilidades.limpaTela();
-                        List<AsteroideModel> asteroidesPerigosos = Asteroide.filtrarPerigosos(consulta.getResponse());
+                        List<AsteroideModel> asteroidesPerigosos = Asteroide.filtrarPerigosos(consulta);
                         Asteroide.exibirAsteroids(asteroidesPerigosos);
                         Utilidades.aguardarEnter(leia);
                         break;
@@ -164,13 +164,13 @@ public class App {
                             asteroidesComparados.add(firstAsteroide);
                             asteroidesComparados.add(secondAsteroide);
                             Utilidades.limpaTela();
-                            Asteroide.exibirComparacaoAsteroides(asteroidesComparados);
+                            Estatistica.exibirComparacaoAsteroides(asteroidesComparados);
                             Utilidades.aguardarEnter(leia);
                         }
                         break;
                     case 7:
                         Utilidades.limpaTela();
-                        System.out.println("7 - Relatório estatístico");
+                        Estatistica.exibirRelatorio(consulta);
                         Utilidades.aguardarEnter(leia);
                         break;
                     case 8:
@@ -201,6 +201,7 @@ public class App {
             } catch (Exception e) {
                 Utilidades.limpaTela();
                 System.out.println("Opção inválida! Digite apenas o número.");
+                System.out.println(e);
                 Utilidades.aguardarEnter(leia);
                 Utilidades.limpaTela();
             }
@@ -211,10 +212,6 @@ public class App {
     
     /*
     static List<Aproximacao> interpretarFeed(JsonObject json, LocalDate inicio, LocalDate fim);
-
-    // Estatisticas
-    static void exibirRelatorio(Consulta consulta);
-    static void comparar(Aproximacao a, Aproximacao b);
 
     // Desempenho
     static void registrar(TentativaHttp tentativa);

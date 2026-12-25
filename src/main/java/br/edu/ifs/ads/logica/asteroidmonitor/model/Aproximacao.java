@@ -5,8 +5,16 @@ import com.google.gson.annotations.SerializedName;
 public record Aproximacao(
     @SerializedName("close_approach_date") String data,
     @SerializedName("relative_velocity") Velocidade velocidade,
-    @SerializedName("miss_distance") Distancia distancia
+    @SerializedName("miss_distance") Distancia distancia,
+    @SerializedName("orbiting_body") String corpoOrbital,
+    @SerializedName("epoch_date_close_approach") int instanteEpoch
 ) {
+    public ChaveAproximacao chave() {
+        return new ChaveAproximacao(
+            instanteEpoch(),
+            corpoOrbital()
+        );
+    }
     public double distanciaKm() {
         return Double.parseDouble(distancia().quilometros());
     }

@@ -9,6 +9,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
+import java.util.OptionalDouble;
 import java.util.Scanner;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
@@ -21,6 +23,16 @@ public class Utilidades {
     public static void limpaTela() {
         System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
+    }
+    public static String formatarValor(OptionalDouble valor, String unidade) {
+        return valor.isPresent()
+            ? String.format(
+                Locale.forLanguageTag("pt-BR"),
+                "%,.2f %s",
+                valor.getAsDouble(),
+                unidade
+            )
+            : "N/D";
     }
     public static String lerId(String initalMessage, Scanner sc) {
         String id = "";

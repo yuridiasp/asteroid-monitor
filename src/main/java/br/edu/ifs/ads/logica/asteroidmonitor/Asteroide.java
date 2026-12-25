@@ -5,6 +5,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Aproximacao;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.AsteroideModel;
@@ -12,6 +15,17 @@ import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
 
 public class Asteroide {
+    public static Map<String, AsteroideModel> consolidarAsteroides(NeoFeedResponse response) {
+        return response.asteroidesPorData()
+            .values()
+            .stream()
+            .flatMap(List::stream)
+            .collect(Collectors.toMap(
+                AsteroideModel::id,
+                Function.identity(),
+                AsteroideModel::mesclar
+            ));
+    }
     public static AsteroideModel findAteroideByID(Consulta consulta, String id) {
         List<AsteroideModel> todosAsteroides = consulta.getResponse().asteroidesPorData()
             .values()
@@ -26,17 +40,14 @@ public class Asteroide {
 
         return null;
     }
-    public static List<AsteroideModel> filtrarPerigosos(NeoFeedResponse dados) {
-        List<AsteroideModel> asteroidesPerigosos = new ArrayList<>();
-        dados.asteroidesPorData().forEach((t, u) -> {
-            u.forEach(a -> {
-                if(a.perigoso()) {
-                    asteroidesPerigosos.add(a);
-                }
-            });
-        });
+    public static List<AsteroideModel> filtrarPerigosos(Consulta consulta) {
+       final Map<String, AsteroideModel> asteroides = Asteroide.consolidarAsteroides(consulta.getResponse());
 
-        return asteroidesPerigosos;
+        return asteroides
+            .values()
+            .stream()
+            .filter(a -> Boolean.TRUE.equals(a.perigoso()))
+            .toList();
     }
     public static void ordenarPorDiametro(Consulta consulta) {
         List<AsteroideModel> todosAsteroides = consulta.getResponse().asteroidesPorData()
@@ -86,36 +97,11 @@ public class Asteroide {
 
         exibirAsteroids(ordenadosPorDistancia);
     }
-    public static void exibirComparacaoAsteroides(List<AsteroideModel> doisAsteroides) {
-        if (doisAsteroides.size() == 2) {
-            AsteroideModel firstAsteroide = doisAsteroides.get(0);
-            AsteroideModel secondAsteroide = doisAsteroides.get(1);
-
-            double firstDiametro = (firstAsteroide.diametro() != null) ? (firstAsteroide.diametro().quilometros().minimo() + firstAsteroide.diametro().quilometros().maximo()) / 2 : 0.0;
-            String firstClassificacao = firstAsteroide.perigoso() ? "Potencialmente Perigoso" : "Seguro";
-            
-            double secondDiametro = (secondAsteroide.diametro() != null) ? (secondAsteroide.diametro().quilometros().minimo() + secondAsteroide.diametro().quilometros().maximo()) / 2 : 0.0;
-            String secondClassificacao = secondAsteroide.perigoso() ? "Potencialmente Perigoso" : "Seguro";
-            
-            System.out.println("==========================================");
-            System.out.println("    COMPARAÇÃO DE ASTEROIDES");
-            System.out.println("==========================================");
-    
-            System.out.println(String.format("ID: %s    |   %s\n", firstAsteroide.id(), secondAsteroide.id()));
-            System.out.println(String.format("Nome: %s  |    %s\n", firstAsteroide.nome(), secondAsteroide.nome()));
-            System.out.println(String.format("Diâmetro Médio: %.2f km    |   %.2f km\n", firstDiametro, secondDiametro));
-            System.out.println(String.format("Classificação: %s   |   %s\n", firstClassificacao, secondClassificacao));
-            System.out.println(String.format("Velocidade: %s km\\h   |   %s km\\h\n", firstAsteroide.maiorVelocidadeKmH().getAsDouble(), secondAsteroide.maiorVelocidadeKmH().getAsDouble()));
-            System.out.println(String.format("Distância: %s km   |   %s km\n", firstAsteroide.menorDistanciaKm().getAsDouble(), secondAsteroide.menorDistanciaKm().getAsDouble()));
-        } else {
-            System.out.println("A lista a ser comparada deve ser ter tamanho 2.");
-        }
-    }
     public static void exibirAsteroids(List<AsteroideModel> todosAsteroides) {
         for (int i = 0; i < todosAsteroides.size(); i++) {
             AsteroideModel asteroide = todosAsteroides.get(i);
             double diametro = (asteroide.diametro() != null) ? (asteroide.diametro().quilometros().minimo() + asteroide.diametro().quilometros().maximo()) / 2 : 0.0;
-            String classificacao = asteroide.perigoso() ? "Potencialmente Perigoso" : "Seguro";
+            String classificacao = Boolean.TRUE.equals(asteroide.perigoso()) ? "Potencialmente Perigoso" : "Seguro";
 
             if(i == 0)
                 System.out.println("==========================================");
@@ -159,6 +145,5 @@ public class Asteroide {
                 }
             }
         System.out.println("==========================================");
-        
     }
 }
