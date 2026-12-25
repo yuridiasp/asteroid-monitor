@@ -35,6 +35,10 @@ public class Consulta {
         this.response = response;
     }
 
+    public String getPeriodo() {
+        return String.format("%s | %s", this.getParams().get("inicio"), this.getParams().get("fim"));
+    }
+
     public NasaEndpoint getEndpoint() {
         return endpoint;
     }

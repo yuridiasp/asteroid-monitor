@@ -1,6 +1,7 @@
 package br.edu.ifs.ads.logica.asteroidmonitor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -11,16 +12,18 @@ public class App {
     public static void main(String[] args) {
         final int janelaBusca = 7;
         final String API_KEY = System.getenv("NASA_API_KEY");
-        int option = 5;
+        int option = -1;
         Scanner leia = new Scanner(System.in);
         Consulta consulta = new Consulta(null);
         consulta.setResponse(TestJson.RetornaJSONFicticio());
+        consulta.addParams("inicio", "11/11/2026");
+        consulta.addParams("fim", "11/11/2026");
         do {
             try {
                 Utilidades.limpaTela();
                 Menu.exibirMenuPrincipal(consulta);
-                //String entrada = leia.nextLine().trim();
-                //option = Integer.parseInt(entrada);
+                String entrada = leia.nextLine().trim();
+                option = Integer.parseInt(entrada);
                 boolean forceClose = false;
                 switch (option) {
                     case 1:
@@ -28,16 +31,14 @@ public class App {
                         boolean isInvalidPeriod = true;
                         do {
                             LocalDate START_DATE = null, END_DATE = null;
-                            START_DATE = Utilidades.LerData("Informe a data inicial de busca no formato DD/MM/YYYY:", leia);
+                            START_DATE = Utilidades.lerData("Informe a data inicial de busca no formato DD/MM/YYYY:", leia);
         
-                            if (START_DATE == null)
-                                forceClose = true;
+                            forceClose = (START_DATE == null);
                             
                             if(!forceClose) {
-                                END_DATE = Utilidades.LerData("Informe a data final de busca no formato DD/MM/YYYY:", leia);
+                                END_DATE = Utilidades.lerData("Informe a data final de busca no formato DD/MM/YYYY:", leia);
                                 
-                                if (END_DATE == null)
-                                    forceClose = true;
+                                forceClose = (END_DATE == null);
         
                                 if(!forceClose) {
                                     isInvalidPeriod = !Utilidades.validarPeriodo(START_DATE, END_DATE, janelaBusca);
@@ -67,23 +68,17 @@ public class App {
                         Utilidades.aguardarEnter(leia);
                         break;
                     case 3:
-                        String id = "";
-                        do {
-                            Utilidades.limpaTela();
-                            System.out.println("Informe o ID do asteroide: ");
-                            id = leia.nextLine().trim().replaceAll("\\D", "");
-                            if (id.isBlank() || id.isEmpty()) {
-                                System.out.println("ID informado é inválido!");
-                                id = "";
+                        String id = Utilidades.lerId("Informe o ID do asteroide: ", leia);
+
+                        forceClose = (id == null);
+
+                        if(!forceClose)
+                            if (!id.isBlank() && !id.isEmpty()) {
+                                Utilidades.limpaTela();
+                                NasaApi.consultarDetalhes(consulta, id, leia);
                                 Utilidades.aguardarEnter(leia);
+                                Utilidades.limpaTela();
                             }
-                        } while (id.isBlank() || id.isEmpty());
-                        if (!id.isBlank() && !id.isEmpty()) {
-                            Utilidades.limpaTela();
-                            NasaApi.consultarDetalhes(consulta, id, leia);
-                            Utilidades.aguardarEnter(leia);
-                            Utilidades.limpaTela();
-                        }
                         break;
                     case 4:
                         Utilidades.limpaTela();
@@ -133,8 +128,45 @@ public class App {
                         break;
                     case 6:
                         Utilidades.limpaTela();
-                        System.out.println("6 - Comparar asteroides");
-                        Utilidades.aguardarEnter(leia);
+                        String firstId = null, secondId = null;
+                        AsteroideModel firstAsteroide = null, secondAsteroide = null;
+                        do {
+                            firstId = Utilidades.lerId("Informe o ID do 1º asteroide:", leia);
+                            
+                            forceClose = (firstId == null);
+                            
+                            if(!forceClose){
+                                firstAsteroide = Asteroide.findAteroideByID(consulta, firstId);
+                                
+                                if(firstAsteroide == null) {
+                                    System.out.println("Asteroide não encontrado.");
+                                    Utilidades.aguardarEnter(leia);
+                                }
+                            }
+                        } while (!forceClose && firstAsteroide == null);
+                        
+                        while (!forceClose && secondAsteroide == null) {
+                            secondId = Utilidades.lerId("Informe o ID do 2º asteroide:", leia);
+                            
+                            forceClose = (secondId == null);
+
+                            if(!forceClose) {
+                                secondAsteroide = Asteroide.findAteroideByID(consulta, secondId);
+    
+                                if(secondAsteroide == null) {
+                                    System.out.println("Asteroide não encontrado.");
+                                    Utilidades.aguardarEnter(leia);
+                                }
+                            }
+                        }
+                        if(firstAsteroide != null && secondAsteroide != null) {
+                            List<AsteroideModel> asteroidesComparados = new ArrayList<>();
+                            asteroidesComparados.add(firstAsteroide);
+                            asteroidesComparados.add(secondAsteroide);
+                            Utilidades.limpaTela();
+                            Asteroide.exibirComparacaoAsteroides(asteroidesComparados);
+                            Utilidades.aguardarEnter(leia);
+                        }
                         break;
                     case 7:
                         Utilidades.limpaTela();

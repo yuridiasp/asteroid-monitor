@@ -22,7 +22,24 @@ public class Utilidades {
         System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
     }
-    public static LocalDate LerData(String initalMessage, Scanner sc) {
+    public static String lerId(String initalMessage, Scanner sc) {
+        String id = "";
+        do {
+            Utilidades.limpaTela();
+            System.out.println(initalMessage + "(0 para cancelar)");
+            id = sc.nextLine().trim().replaceAll("\\D", "");
+            if(id.equals("0"))
+                return null;
+            else if ((id.isBlank() || id.isEmpty())) {
+                System.out.println("ID informado é inválido!");
+                id = "";
+                Utilidades.aguardarEnter(sc);
+            }
+        } while (id.isBlank() || id.isEmpty());
+
+        return id;
+    }
+    public static LocalDate lerData(String initalMessage, Scanner sc) {
         String input = null;
         LocalDate date = null;
 
@@ -108,5 +125,15 @@ public class Utilidades {
         consulta.setLatencia(latenciaMs);
 
         return result;
+    }
+    public static DateTimeFormatter getDateFormatter() {
+        return DateTimeFormatter
+            .ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+    }
+    public static DateTimeFormatter getDateFormatter(String format) {
+        return DateTimeFormatter
+            .ofPattern(format)
+            .withResolverStyle(ResolverStyle.STRICT);
     }
 }

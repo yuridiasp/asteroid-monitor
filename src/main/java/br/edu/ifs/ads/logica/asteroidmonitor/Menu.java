@@ -14,8 +14,11 @@ public class Menu {
         
         if(consulta == null) 
             System.out.println("[CONSULTA]: Vazio");
-        else
+        else {
             System.out.println("[CONSULTA]: " + consulta.getResponse().totalElementos() + " elemento(s) encontrados.");
+            System.out.println("[PERÍODO]: " + consulta.getPeriodo());
+
+        }
         
         System.out.println("");
         System.out.println("1 - Consultar asteroides por período");
