@@ -1,6 +1,8 @@
-package br.edu.ifs.ads.logica.asteroidmonitor.model;
+package br.edu.ifs.ads.logica.asteroidmonitor;
 
 import com.google.gson.Gson;
+
+import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
 
 public class TestJson {
     
