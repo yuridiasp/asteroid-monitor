@@ -1,13 +1,9 @@
 package br.edu.ifs.ads.logica.asteroidmonitor;
 
-import com.google.gson.Gson;
-
-import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
-
 public class TestJson {
     
     // Substitua o método existente por este trecho (Java 15+).
-    public static NeoFeedResponse RetornaJSONFicticio() {
+    public static String RetornaJSONFicticio() {
         final String json = """
             {
             "element_count": 10,
@@ -434,6 +430,6 @@ public class TestJson {
             }
             }
             """;
-        return new Gson().fromJson(json, NeoFeedResponse.class);
+        return json;
     }
 }

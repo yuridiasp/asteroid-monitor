@@ -7,7 +7,7 @@ public record Aproximacao(
     @SerializedName("relative_velocity") Velocidade velocidade,
     @SerializedName("miss_distance") Distancia distancia,
     @SerializedName("orbiting_body") String corpoOrbital,
-    @SerializedName("epoch_date_close_approach") int instanteEpoch
+    @SerializedName("epoch_date_close_approach") long instanteEpoch
 ) {
     public ChaveAproximacao chave() {
         return new ChaveAproximacao(

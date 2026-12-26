@@ -1,70 +1,65 @@
 package br.edu.ifs.ads.logica.asteroidmonitor.model;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
 public class Consulta {
-    private boolean success;
-    private int httpCode;
-    private double latencia;
     private Map<String, String> params = new HashMap<>();
-    private LocalDate instante;
-    private NeoFeedResponse response;
-    private NasaEndpoint endpoint;
+    private final RequestData request;
 
     public Consulta(NasaEndpoint endpoint) {
-        this.endpoint = endpoint;
-        this.instante = LocalDate.now();
+        this.request = new RequestData(endpoint);
     }
-
     public void setHttpCode(int httpCode) {
-        this.httpCode = httpCode;
+        this.request.setStatusCode(httpCode);
     }
 
     public void setLatencia(double latencia) {
-        this.latencia = latencia;
+        this.request.setLatenciaMs(latencia);
     }
 
     public void setSuccess(boolean success) {
-        this.success = success;
+        this.request.setSucesso(success);
     }
 
-    public void setResponse(NeoFeedResponse response) {
-        this.response = response;
+    public void setResponse(String response) {
+        this.request.setResponse(response);
     }
-
+    public RequestData getRequest() {
+        return request;
+    }
     public String getPeriodo() {
         return String.format("%s | %s", this.getParams().get("inicio"), this.getParams().get("fim"));
     }
 
     public NasaEndpoint getEndpoint() {
-        return endpoint;
+        return this.request.getEndpoint();
     }
 
     public int getHttpCode() {
-        return httpCode;
+        return this.request.getStatusCode();
     }
 
-    public LocalDate getInstante() {
-        return instante;
+    public LocalDateTime getInstante() {
+        return this.request.getInstante();
     }
 
     public double getLatencia() {
-        return latencia;
+        return this.request.getLatenciaMs();
     }
 
     public Map<String, String> getParams() {
-        return params;
+        return this.params;
     }
 
-    public NeoFeedResponse getResponse() {
-        return response;
+    public String getResponse() {
+        return this.request.getResponse();
     }
 
     public boolean getSuccess() {
-        return this.success;
+        return this.request.getSucesso();
     }
 
     public void addParams(String K, String V) {
@@ -74,12 +69,13 @@ public class Consulta {
     @Override
     public String toString() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        String dataFormatada = (instante != null) ? instante.format(fmt) : "N/A";
-        String statusTexto = success ? "SUCESSO" : "FALHA";
+        String dataFormatada = (request.getInstante() != null) ? request.getInstante().format(fmt) : "N/A";
+        String statusTexto = this.request.getSucesso() ? "SUCESSO" : "FALHA";
 
         // Limita o tamanho da resposta para não inundar o console
         String resumoResposta = "Vazio";
-        if (response != null) {
+        if (this.getResponse() != null) {
+            NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(this.getResponse());
             String limpa = response.toString().replaceAll("\\s+", " ").trim();
             resumoResposta = (limpa.length() > 200)
                     ? limpa.substring(0, 200) + "... [truncado]"
@@ -89,7 +85,7 @@ public class Consulta {
         return String.format(
             """
             ========================================
-            CONSULTA HTTP [%s]
+                CONSULTA HTTP [%s]
             ----------------------------------------
             Endpoint : %s
             Data     : %s
@@ -99,11 +95,11 @@ public class Consulta {
             Resposta : %s
             ========================================""",
             statusTexto,
-            endpoint != null ? endpoint : "Não informado",
+            this.request.getEndpoint() != null ? this.request.getEndpoint().getPath() : "Não informado",
             dataFormatada,
-            httpCode,
+            this.request.getStatusCode(),
             statusTexto,
-            latencia,
+            this.request.getLatenciaMs(),
             params.isEmpty() ? "Nenhum" : params,
             resumoResposta
         );

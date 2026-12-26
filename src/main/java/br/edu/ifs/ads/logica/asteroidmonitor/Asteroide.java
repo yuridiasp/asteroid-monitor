@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Scanner;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -27,7 +28,8 @@ public class Asteroide {
             ));
     }
     public static AsteroideModel findAteroideByID(Consulta consulta, String id) {
-        List<AsteroideModel> todosAsteroides = consulta.getResponse().asteroidesPorData()
+        NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+        List<AsteroideModel> todosAsteroides = response.asteroidesPorData()
             .values()
             .stream()
             .flatMap(List::stream)
@@ -40,8 +42,22 @@ public class Asteroide {
 
         return null;
     }
+    public static void consultarDetalhes(Consulta consulta, String id, Scanner sc) {
+        AsteroideModel asteroide = Asteroide.findAteroideByID(consulta, id);
+
+        if(asteroide == null) {
+            System.out.println("Asteroide não encontrado.");
+        } else {
+            List<AsteroideModel> foundList = new ArrayList<>();
+            foundList.add(asteroide);
+            System.out.println("==========================================");
+            System.out.println("    Asteroid " + id + " encontrado:");
+            Asteroide.exibirDetalhesAsteroid(asteroide);
+        }
+    }
     public static List<AsteroideModel> filtrarPerigosos(Consulta consulta) {
-       final Map<String, AsteroideModel> asteroides = Asteroide.consolidarAsteroides(consulta.getResponse());
+        NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+        final Map<String, AsteroideModel> asteroides = Asteroide.consolidarAsteroides(response);
 
         return asteroides
             .values()
@@ -50,7 +66,8 @@ public class Asteroide {
             .toList();
     }
     public static void ordenarPorDiametro(Consulta consulta) {
-        List<AsteroideModel> todosAsteroides = consulta.getResponse().asteroidesPorData()
+        NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+        List<AsteroideModel> todosAsteroides = response.asteroidesPorData()
             .values()
             .stream()
             .flatMap(List::stream)
@@ -65,7 +82,8 @@ public class Asteroide {
         exibirAsteroids(ordenadosPorDistancia);
     }
     public static void ordenarPorVelocidade(Consulta consulta) {
-        List<AsteroideModel> todosAsteroides = consulta.getResponse().asteroidesPorData()
+        NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+        List<AsteroideModel> todosAsteroides = response.asteroidesPorData()
             .values()
             .stream()
             .flatMap(List::stream)
@@ -82,7 +100,8 @@ public class Asteroide {
 
     }
     public static void ordenarPorDistancia(Consulta consulta) {
-        List<AsteroideModel> todosAsteroides = consulta.getResponse().asteroidesPorData()
+        NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+        List<AsteroideModel> todosAsteroides = response.asteroidesPorData()
             .values()
             .stream()
             .flatMap(List::stream)

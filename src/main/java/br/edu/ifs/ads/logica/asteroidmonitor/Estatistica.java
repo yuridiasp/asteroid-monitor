@@ -7,12 +7,16 @@ import java.util.OptionalDouble;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Aproximacao;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.AsteroideModel;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
 
 public class Estatistica {
     public static void exibirRelatorio(Consulta consulta) {
-        final Map<String, AsteroideModel> asteroides = Asteroide.consolidarAsteroides(consulta.getResponse());
+        NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+        final Map<String, AsteroideModel> asteroides = Asteroide.consolidarAsteroides(response);
 
         final int asteroidesUnicos = asteroides.size();
+        
+        // TODO: agrupar stream's
         final List<Aproximacao> todasAproximacoes = asteroides
             .values()
             .stream()

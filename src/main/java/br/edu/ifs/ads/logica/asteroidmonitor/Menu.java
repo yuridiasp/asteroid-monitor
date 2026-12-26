@@ -1,6 +1,7 @@
 package br.edu.ifs.ads.logica.asteroidmonitor;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
 
 public class Menu {
     public static void exibirMenuPrincipal(Consulta consulta) {
@@ -15,7 +16,8 @@ public class Menu {
         if(consulta == null) 
             System.out.println("[CONSULTA]: Vazio");
         else {
-            System.out.println("[CONSULTA]: " + consulta.getResponse().totalElementos() + " elemento(s) encontrados.");
+            NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+            System.out.println("[CONSULTA]: " + response.totalElementos() + " elemento(s) encontrados.");
             System.out.println("[PERÍODO]: " + consulta.getPeriodo());
 
         }
@@ -43,6 +45,18 @@ public class Menu {
         System.out.println("1 - Ranking por diâmetro");
         System.out.println("2 - Ranking por velocidade");
         System.out.println("3 - Ranking por distância");
+        System.out.println("0 - Voltar");
+        System.out.println("Selecione uma opção: ");
+    }
+    public static void exibirHistoricoAproximacoesSubMenu() {
+        System.out.println("==================================================");
+        System.out.println("        HISTÓRICO DE APROXIMAÇÕES");
+        System.out.println("==================================================");
+        System.out.println("1 - Listar todas as aproximações");
+        System.out.println("2 - Listar aproximações passadas");
+        System.out.println("3 - Listar aproximações futuras");
+        System.out.println("4 - Consultar aproximações por período");
+        System.out.println("5 - Exibir estatísticas históricas");
         System.out.println("0 - Voltar");
         System.out.println("Selecione uma opção: ");
     }

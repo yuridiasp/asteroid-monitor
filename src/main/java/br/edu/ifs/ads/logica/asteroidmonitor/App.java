@@ -7,6 +7,8 @@ import java.util.Scanner;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.AsteroideModel;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.RequestData;
 
 public class App {
     public static void main(String[] args) {
@@ -14,8 +16,9 @@ public class App {
         final String API_KEY = System.getenv("NASA_API_KEY");
         int option = -1;
         Scanner leia = new Scanner(System.in);
+        List<RequestData> requests = new ArrayList<>();
         Consulta consulta = new Consulta(null);
-        consulta.setResponse(TestJson.RetornaJSONFicticio());
+        consulta.getRequest().setResponse(TestJson.RetornaJSONFicticio());
         consulta.addParams("inicio", "11/11/2026");
         consulta.addParams("fim", "11/11/2026");
         do {
@@ -43,7 +46,11 @@ public class App {
                                 if(!forceClose) {
                                     isInvalidPeriod = !Utilidades.validarPeriodo(START_DATE, END_DATE, janelaBusca);
                                     System.out.println("Realizando busca... Favor aguarde!");
-                                    consulta = NasaApi.consultarPeriodo(consulta, API_KEY, START_DATE, END_DATE);
+                                    Consulta newConsulta = NasaApi.consultarPeriodo(requests, API_KEY, START_DATE, END_DATE);
+
+                                    if(newConsulta != null) {
+                                        consulta = newConsulta;
+                                    }
                                 }
                             }
                         } while (isInvalidPeriod && !forceClose);
@@ -58,7 +65,8 @@ public class App {
                         if(consulta == null) {
                             System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
                         } else {
-                            List<AsteroideModel> todosAsteroides = consulta.getResponse().asteroidesPorData()
+                            NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
+                            List<AsteroideModel> todosAsteroides = response.asteroidesPorData()
                                 .values()
                                 .stream()
                                 .flatMap(List::stream)
@@ -75,7 +83,7 @@ public class App {
                         if(!forceClose)
                             if (!id.isBlank() && !id.isEmpty()) {
                                 Utilidades.limpaTela();
-                                NasaApi.consultarDetalhes(consulta, id, leia);
+                                Asteroide.consultarDetalhes(consulta, id, leia);
                                 Utilidades.aguardarEnter(leia);
                                 Utilidades.limpaTela();
                             }
@@ -175,7 +183,7 @@ public class App {
                         break;
                     case 8:
                         Utilidades.limpaTela();
-                        System.out.println("8 - Desempenho da API");
+                        Desempenho.exibirMetricas(requests);
                         Utilidades.aguardarEnter(leia);
                         break;
                     case 9:
@@ -209,12 +217,5 @@ public class App {
         
         leia.close();
     }
-    
-    /*
-    static List<Aproximacao> interpretarFeed(JsonObject json, LocalDate inicio, LocalDate fim);
-
-    // Desempenho
-    static void registrar(TentativaHttp tentativa);
-    static void exibirMetricas(); */
 }
 

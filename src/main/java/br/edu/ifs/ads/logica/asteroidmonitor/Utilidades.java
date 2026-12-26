@@ -1,9 +1,13 @@
 package br.edu.ifs.ads.logica.asteroidmonitor;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -14,16 +18,36 @@ import java.util.OptionalDouble;
 import java.util.Scanner;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
+import br.edu.ifs.ads.logica.asteroidmonitor.utils.RequestStatus;
 
+/**
+ * 
+ * Classe que disponibiliza métodos utilitários usados na aplicação. 
+ */
 public class Utilidades {
+    private static final Duration CONNECTION_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
+    /**
+     * Pausa execução do programa e exibe mensagem no console para o usuário.
+     * @param scanner
+      */
     public static void aguardarEnter(Scanner scanner) {
         System.out.println("\nPressione ENTER para continuar...");
         scanner.nextLine();
     }
+    /**
+     * Limpa a tela do console.
+     */
     public static void limpaTela() {
         System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
     }
+    /**
+     * Formata um número em string com sua unidade.
+     * @param valor
+     * @param unidade
+     * @return String
+     */
     public static String formatarValor(OptionalDouble valor, String unidade) {
         return valor.isPresent()
             ? String.format(
@@ -34,6 +58,12 @@ public class Utilidades {
             )
             : "N/D";
     }
+    /**
+     * Lê um id informado pelo usuário.
+     * @param initalMessage texto informativo solicitando id ao usuário
+     * @param sc instância da classe Scanner
+     * @return Um id, se informado, ou null se operação de leitura cancelada pelo usuário
+     */
     public static String lerId(String initalMessage, Scanner sc) {
         String id = "";
         do {
@@ -51,6 +81,12 @@ public class Utilidades {
 
         return id;
     }
+    /**
+     * Lê uma data informada pelo usuário.
+     * @param initalMessage texto informativo solicitando uma data ao usuário
+     * @param sc instância da classe Scanner
+     * @return Uma data, se informado, ou null se operação de leitura cancelada pelo usuário
+     */
     public static LocalDate lerData(String initalMessage, Scanner sc) {
         String input = null;
         LocalDate date = null;
@@ -68,12 +104,26 @@ public class Utilidades {
 
         return date;
     }
+    /**
+     * Sobrecarga do método ValidarPeriodo {@link #validarPeriodo(LocalDate, LocalDate, int) validarPeriodo}
+     * @param inicio String de data no formado dd/MM/yyyy
+     * @param fim String de data no formado dd/MM/yyyy
+     * @param janelaBusca Inteiro que representa o limite de dias entre a data inicial e data final
+     * @return Booleano que indica se o período entre datas está dentro do limmite
+     */
     public static boolean validarPeriodo(String inicio, String fim, int janelaBusca) {
         LocalDate inicioLocalDate = Utilidades.converterStringToDate(inicio);
         LocalDate fimLocalDate = Utilidades.converterStringToDate(fim);
         
         return validarPeriodo(inicioLocalDate, fimLocalDate, janelaBusca);
     }
+    /**
+     * Valida se duas datas atendem aos requisitos de não serem nulas, cronologicamente válidas, não futuras e tenham uma diferença em dias estritamente menor que a janela de busca informada.
+     * @param inicio String de data no formado dd/MM/yyyy
+     * @param fim String de data no formado dd/MM/yyyy
+     * @param janelaBusca Inteiro que representa o limite de dias entre a data inicial e data final
+     * @return Booleano que indica se o período entre datas está dentro do limmite
+     */
     public static boolean validarPeriodo(LocalDate inicio, LocalDate fim, int janelaBusca) {
         if(inicio == null)
             throw new IllegalArgumentException("Data de início do período inválida");
@@ -88,6 +138,11 @@ public class Utilidades {
 
         return diferencaEntreDatas < janelaBusca;
     }
+    /**
+     * Converte uma data do tipo String no formato dd/MM/yyyy em uma instância da classe LocalDate
+     * @param data String de data no formato dd/MM/yyyy
+     * @return uma instância da classe LocalDate ou null se formato inválido
+     */
     public static LocalDate converterStringToDate(String data) {
         DateTimeFormatter formatter = DateTimeFormatter
             .ofPattern("dd/MM/uuuu")
@@ -99,35 +154,32 @@ public class Utilidades {
             return null;
         }
     }
+    /**
+     * Chama o método {@link #httpGetRequestLimpo(Consulta, String) httpGetRequest} medindo a latência da chamada http.
+     * @param consulta
+     * @param url
+     * @return
+     */
     public static String httpGetRequest(Consulta consulta, String url) {
         long inicio = System.nanoTime();
         double latenciaMs = 0;
         String result = null;
-        consulta.setSuccess(false);
 
         try {
-            // 1. Cria o cliente HTTP
-            HttpClient client = HttpClient.newHttpClient();
-
-            // 2. Monta a requisição (GET)
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .GET()
-                    .build();
-
-            // 3. Envia a requisição e recebe a resposta como String (JSON)
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-            consulta.setHttpCode(response.statusCode());
-
-            // 4. Verifica o código de status (200 = Sucesso)
-            if (response.statusCode() == 200) {
-                consulta.setSuccess(true);
-                result = response.body();
-            } else {
-                System.out.println("Erro na consulta à API. Código HTTP: " + response.statusCode());
-            }
-
+            result = httpGetRequestLimpo(consulta, url);
+        } catch (HttpConnectTimeoutException e) {
+            consulta.getRequest().setRequestStatus(RequestStatus.CONNECTION_TIMEOUT);
+            System.out.println("Tempo limite de conexão excedido.");
+        } catch (HttpTimeoutException e) {
+            consulta.getRequest().setRequestStatus(RequestStatus.REQUEST_TIMEOUT);
+            System.out.println("Tempo limite da requisição excedido.");
+        } catch (IOException e) {
+            consulta.getRequest().setRequestStatus(RequestStatus.CONNECTION_ERROR);
+            System.out.println("Falha na comunicação com o servidor.");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            consulta.getRequest().setRequestStatus(RequestStatus.INTERRUPTED);
+            System.out.println("Requisição interrompida.");
         } catch (Exception e) {
             System.out.println("Falha ao conectar na API: " + e.getMessage());
         } finally {
@@ -138,11 +190,71 @@ public class Utilidades {
 
         return result;
     }
+    /**
+     * Executa uma chamada HTTP do tipo GET.
+     * @param consulta
+     * @param url
+     * @return
+     * @throws IOException
+     * @throws InterruptedException
+     */
+    public static String httpGetRequestLimpo(Consulta consulta, String url) throws IOException, InterruptedException {
+        consulta.setSuccess(false);
+        consulta.getRequest().setQuery(url);
+
+        HttpClient client = HttpClient.newBuilder()
+            .connectTimeout(CONNECTION_TIMEOUT)
+            .build();
+
+        HttpRequest request = HttpRequest.newBuilder() 
+            .uri(URI.create(url))
+            .timeout(REQUEST_TIMEOUT)
+            .GET()
+            .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        consulta.setHttpCode(response.statusCode());
+
+        if(response.statusCode() == 200) {
+            consulta.setSuccess(true);
+            consulta.getRequest().setRequestStatus(RequestStatus.SUCCESS);
+            return response.body();
+        } else if(response.statusCode() == 400) {
+            consulta.getRequest().setRequestStatus(RequestStatus.HTTP_ERROR);
+            System.out.println("Parâmetros inválidos. Código HTTP: " + response.statusCode());
+        } else if(response.statusCode() == 401 || response.statusCode() == 403) {
+            consulta.getRequest().setRequestStatus(RequestStatus.HTTP_ERROR);
+            System.out.println("Verifique a chave de API e autorização. Código HTTP: " + response.statusCode());
+        } else if(response.statusCode() == 404) {
+            consulta.getRequest().setRequestStatus(RequestStatus.HTTP_ERROR);
+            System.out.println("Recurso não localizado. Código HTTP: " + response.statusCode());
+        } else if(response.statusCode() == 429) {
+            consulta.getRequest().setRequestStatus(RequestStatus.HTTP_ERROR);
+            System.out.println("Limite de requisições atingido; não repetir automaticamente em loop. Código HTTP: " + response.statusCode());
+        } else if(response.statusCode() >= 500) {
+            consulta.getRequest().setRequestStatus(RequestStatus.HTTP_ERROR);
+            System.out.println("Serviço indisponível. Código HTTP: " + response.statusCode());
+        } else {
+            System.out.println("Erro na consulta à API. Código HTTP: " + response.statusCode());
+        }
+            
+        return null;
+    }
+    /**
+     * Fornece um formatter do tipo dd/MM/yyyy para formatar datas
+     * @return
+     */
     public static DateTimeFormatter getDateFormatter() {
         return DateTimeFormatter
             .ofPattern("dd/MM/uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
     }
+    /**
+     * Fornece um formatter, do tipo informado no paramêtro, para formatar datas
+     * @param format
+     * @return
+     */
     public static DateTimeFormatter getDateFormatter(String format) {
         return DateTimeFormatter
             .ofPattern(format)

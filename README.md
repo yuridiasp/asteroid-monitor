@@ -29,7 +29,7 @@ O programa tem finalidade educacional e informativa. Não realiza cálculos orbi
 
 | Tecnologia | Finalidade |
 |---|---|
-| JDK 21 | Compilação e execução do programa |
+| JDK 25 | Compilação e execução do programa |
 | Maven 3.9+ | Gerenciamento de dependências e build |
 | `java.net.http.HttpClient` | Requisições HTTP GET |
 | Gson 2.13.2 | Leitura e processamento do JSON |
@@ -40,7 +40,7 @@ O programa tem finalidade educacional e informativa. Não realiza cálculos orbi
 | VS Code ou outra IDE | Desenvolvimento |
 | Git | Versionamento |
 
-Java 21, Maven e Gson são escolhas técnicas do projeto, não exigências específicas de versão do professor. O HttpClient já integra o JDK; não é necessário adicionar uma dependência para ele.
+Java 25, Maven e Gson são escolhas técnicas do projeto, não exigências específicas de versão do professor. O HttpClient já integra o JDK; não é necessário adicionar uma dependência para ele.
 
 ## 4. Escopo e requisitos funcionais
 
@@ -409,7 +409,7 @@ mvn -version
 
 ### 12.2. Configurar Maven
 
-Criar `pom.xml` na raiz com Java 21, Gson e o plugin de execução. Versões fixadas como referência reproduzível:
+Criar `pom.xml` na raiz com Java 25, Gson e o plugin de execução. Versões fixadas como referência reproduzível:
 
 ```xml
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -420,7 +420,7 @@ Criar `pom.xml` na raiz com Java 21, Gson e o plugin de execução. Versões fix
     <artifactId>asteroid-monitor</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencies>
@@ -597,7 +597,7 @@ O README e os arquivos de documentação são sugestões organizacionais; a prop
 - Proposta de Plano para Atividades Pedagógicas Orientadas — Lógica de Programação, IFS, turma 02-Prática, 2026.2, Prof. Paulo do Amaral Costa, documento fornecido pelo grupo.
 - [NASA Open APIs — NeoWs](https://api.nasa.gov/)
 - [NASA JPL — Center for Near-Earth Object Studies](https://cneos.jpl.nasa.gov/)
-- [Java 21 — HttpClient](https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.html)
+- [Java 25 — HttpClient](https://docs.oracle.com/en/java/javase/25/docs/api/java.net.http/java/net/http/HttpClient.html)
 - [Gson — documentação](https://google.github.io/gson/)
 - [Gson 2.13.2 — Maven Central](https://central.sonatype.com/artifact/com.google.code.gson/gson/2.13.2)
 - [Apache Maven](https://maven.apache.org/)

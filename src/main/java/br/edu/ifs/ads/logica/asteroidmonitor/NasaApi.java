@@ -1,57 +1,46 @@
 package br.edu.ifs.ads.logica.asteroidmonitor;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
-import com.google.gson.Gson;
-
-import br.edu.ifs.ads.logica.asteroidmonitor.model.AsteroideModel;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NasaEndpoint;
-import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.RequestData;
 
 public class NasaApi {
-    static void consultarDetalhes(Consulta consulta, String id, Scanner sc) {
-        AsteroideModel asteroide = Asteroide.findAteroideByID(consulta, id);
-
-        if(asteroide == null) {
-            System.out.println("Asteroide não encontrado.");
-        } else {
-            List<AsteroideModel> foundList = new ArrayList<>();
-            foundList.add(asteroide);
-            System.out.println("==========================================");
-            System.out.println("    Asteroid " + id + " encontrado:");
-            Asteroide.exibirAsteroids(foundList);
-        }
-    }
-    static void consultarDetalhesNEOLOOKUP(String API_KEY, String id) {
+    public static Consulta consultarDetalhes(List<RequestData> requests, String API_KEY, String id) {
         Consulta consulta = new Consulta(NasaEndpoint.NEO_LOOKUP);
+        requests.add(consulta.getRequest());
         consulta.addParams("asteroid_id", id);
         
         String url = NasaEndpoint.NEO_LOOKUP.montarUrl(API_KEY, id);
 
-        String json = Utilidades.httpGetRequest(consulta, url);
-
-        System.out.println(json);
+        return executarConsulta(consulta, url);
     }
-    static Consulta consultarPeriodo(Consulta currentConsulta, String API_KEY, LocalDate inicio, LocalDate fim) {
+    public static Consulta consultarPeriodo(List<RequestData> requests, String API_KEY, LocalDate inicio, LocalDate fim) {
         Consulta consulta = new Consulta(NasaEndpoint.NEO_FEED);
+        requests.add(consulta.getRequest());
         consulta.addParams("inicio", inicio.toString());
         consulta.addParams("fim", fim.toString());
         
         String url = consulta.getEndpoint().montarUrl(API_KEY, consulta.getParams());
         
-        String jsonDaNasa = Utilidades.httpGetRequest(consulta, url);
+        return executarConsulta(consulta, url);
+    }
+    public static Consulta navegarConjuntoGeralAsteroides(List<RequestData> requests, String API_KEY) {
+        Consulta consulta = new Consulta(NasaEndpoint.NEO_BROWSE);
+        requests.add(consulta.getRequest());
+        String url = consulta.getEndpoint().montarUrl(API_KEY);
 
-        Gson gson = new Gson();
-        NeoFeedResponse resposta = gson.fromJson(jsonDaNasa, NeoFeedResponse.class);
+        return executarConsulta(consulta, url);
+    }
+    private static Consulta executarConsulta(Consulta consulta, String url) {
+        String json = Utilidades.httpGetRequest(consulta, url);
 
         if(!consulta.getSuccess())
-            return currentConsulta;
+            return null;
         
-        consulta.setResponse(resposta);
+        consulta.getRequest().setResponse(json);
 
         return consulta;
     }
