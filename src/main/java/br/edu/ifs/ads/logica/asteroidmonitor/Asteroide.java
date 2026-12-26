@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Scanner;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -164,5 +165,34 @@ public class Asteroide {
                 }
             }
         System.out.println("==========================================");
+    }
+    public static void compararDimensoes(AsteroideModel asteroide) {
+        double automovel = 0.0045;
+        double onibus = 0.012;
+        double edificio10Andares = 0.03;
+        double cristoRedentor = 0.038;
+        double campoFutebol = 0.105;
+        double torreEiffel = 0.330;
+        double diametroMedio = asteroide.diametro().quilometros().medio();
+        System.out.println("==================================================");
+        System.out.println("            COMPARAÇÃO DE DIMENSÕES");
+        System.out.println("==================================================");
+        System.out.println("");
+        System.out.printf("Asteroide...................... %s%n", asteroide.nome());
+        System.out.printf("ID............................. %s%n", asteroide.id());
+        System.out.printf("Diâmetro mínimo................ %,.2f km%n", asteroide.diametro().quilometros().minimo());
+        System.out.printf("Diâmetro máximo................ %,.2f km%n", asteroide.diametro().quilometros().maximo());
+        System.out.printf("Diâmetro médio estimado........ %,.2f km%n", asteroide.diametro().quilometros().medio());
+        System.out.println("");
+        System.out.println("COMPARAÇÕES");
+        System.out.println("");
+        System.out.printf("Automóvel...................... %,.2f vezes%n", diametroMedio > 0.0 ? diametroMedio / automovel : 0.0);
+        System.out.printf("Ônibus......................... %,.2f vezes%n", diametroMedio > 0.0 ? diametroMedio / onibus : 0.0);
+        System.out.printf("Edifício de 10 andares......... %,.2f vezes%n", diametroMedio > 0.0 ? diametroMedio / edificio10Andares : 0.0);
+        System.out.printf("Cristo Redentor................ %,.2f vezes%n", diametroMedio > 0.0 ? diametroMedio / cristoRedentor : 0.0);
+        System.out.printf("Campo de futebol............... %,.2f vezes%n", diametroMedio > 0.0 ? diametroMedio / campoFutebol : 0.0);
+        System.out.printf("Torre Eiffel................... %,.2f vezes%n", diametroMedio > 0.0 ? diametroMedio / torreEiffel : 0.0);
+        System.out.println("");
+        System.out.println("==================================================");
     }
 }

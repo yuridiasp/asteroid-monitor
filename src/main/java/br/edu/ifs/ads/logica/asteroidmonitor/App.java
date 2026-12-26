@@ -187,9 +187,27 @@ public class App {
                         Utilidades.aguardarEnter(leia);
                         break;
                     case 9:
-                        Utilidades.limpaTela();
-                        System.out.println("9 - Comparar dimensoes");
-                        Utilidades.aguardarEnter(leia);
+                        String idAsteroide = "";
+                        AsteroideModel asteroideComparado = null;
+                        do {
+                            idAsteroide = Utilidades.lerId("Informe o ID do asteroide a ser comparado: ", leia);
+    
+                            forceClose = (idAsteroide == null);
+    
+                            if(!forceClose) {
+                                asteroideComparado = Asteroide.findAteroideByID(consulta, idAsteroide);
+                                if(asteroideComparado == null) {
+                                    System.out.println("Asteroide não encontrado.");
+                                    Utilidades.aguardarEnter(leia);
+                                }
+                            }
+                        } while (!forceClose && asteroideComparado == null);
+
+                        if(!forceClose) {
+                            Utilidades.limpaTela();
+                            Asteroide.compararDimensoes(asteroideComparado);
+                            Utilidades.aguardarEnter(leia);
+                        }
                         break;
                     case 10:
                         Utilidades.limpaTela();
