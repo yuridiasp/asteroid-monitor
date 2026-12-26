@@ -14,12 +14,14 @@ public class RequestData {
     private String response;
     private String query;
 
-    RequestData(NasaEndpoint endpoint) {
-        this.endpoint = endpoint;
+    RequestData() {
         this.instante = LocalDateTime.now();
     }
 
     // SETTERS
+    public void setEndpoint(NasaEndpoint endpoint) {
+        this.endpoint = endpoint;
+    }
     public void setResponse(String response) {
         this.response = response;
     }

@@ -17,10 +17,7 @@ public class App {
         int option = -1;
         Scanner leia = new Scanner(System.in);
         List<RequestData> requests = new ArrayList<>();
-        Consulta consulta = new Consulta(null);
-        consulta.getRequest().setResponse(TestJson.RetornaJSONFicticio());
-        consulta.addParams("inicio", "11/11/2026");
-        consulta.addParams("fim", "11/11/2026");
+        Consulta consulta = null;
         do {
             try {
                 Utilidades.limpaTela();
@@ -76,110 +73,148 @@ public class App {
                         Utilidades.aguardarEnter(leia);
                         break;
                     case 3:
-                        String id = Utilidades.lerId("Informe o ID do asteroide: ", leia);
+                        Utilidades.limpaTela();
+                        if (consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
+                            Utilidades.aguardarEnter(leia);
+                        } else {
+                            String idAsteroide = "";
+                            AsteroideModel asteroideConsultado = null;
+                            do {
+                                idAsteroide = Utilidades.lerId("Informe o ID do asteroide a ser comparado: ", leia);
+        
+                                forceClose = (idAsteroide == null);
+        
+                                if(!forceClose) {
+                                    asteroideConsultado = Asteroide.findAteroideByID(consulta, idAsteroide);
+                                    if(asteroideConsultado == null) {
+                                        System.out.println("Asteroide não encontrado.");
+                                        Utilidades.aguardarEnter(leia);
+                                    }
+                                }
+                            } while (!forceClose && asteroideConsultado == null);
 
-                        forceClose = (id == null);
-
-                        if(!forceClose)
-                            if (!id.isBlank() && !id.isEmpty()) {
+                            if(!forceClose) {
                                 Utilidades.limpaTela();
-                                Asteroide.consultarDetalhes(consulta, id, leia);
+                                Asteroide.consultarDetalhes(asteroideConsultado);
                                 Utilidades.aguardarEnter(leia);
-                                Utilidades.limpaTela();
                             }
+                        }
                         break;
                     case 4:
                         Utilidades.limpaTela();
-                        List<AsteroideModel> asteroidesPerigosos = Asteroide.filtrarPerigosos(consulta);
-                        Asteroide.exibirAsteroids(asteroidesPerigosos);
-                        Utilidades.aguardarEnter(leia);
+                        if (consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
+                            Utilidades.aguardarEnter(leia);
+                        } else {
+                            List<AsteroideModel> asteroidesPerigosos = Asteroide.filtrarPerigosos(consulta);
+                            Asteroide.exibirAsteroids(asteroidesPerigosos);
+                            Utilidades.aguardarEnter(leia);
+                        }
                         break;
                     case 5:
-                        int subOption = -1;
-                        do {
-                            Utilidades.limpaTela();
-                            try {
-                                subOption = -1;
-                                Menu.exibirRankingSubMenu();
+                        Utilidades.limpaTela();
+                        if (consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
+                            Utilidades.aguardarEnter(leia);
+                        } else {
+                            int subOption = -1;
+                            do {
+                                Utilidades.limpaTela();
+                                try {
+                                    subOption = -1;
+                                    Menu.exibirRankingSubMenu();
 
-                                String subEntrada = leia.nextLine().trim();
-                                subOption = Integer.parseInt(subEntrada);
-                                switch (subOption) {
-                                    case 1:
-                                        Utilidades.limpaTela();
-                                        Asteroide.ordenarPorDiametro(consulta);
+                                    String subEntrada = leia.nextLine().trim();
+                                    subOption = Integer.parseInt(subEntrada);
+                                    switch (subOption) {
+                                        case 1:
+                                            Utilidades.limpaTela();
+                                            Asteroide.ordenarPorDiametro(consulta);
+                                            Utilidades.aguardarEnter(leia);
+                                            break;
+                                        case 2:
+                                            Utilidades.limpaTela();
+                                            Asteroide.ordenarPorVelocidade(consulta);
+                                            Utilidades.aguardarEnter(leia);
+                                            break;
+                                        case 3:
+                                            Utilidades.limpaTela();
+                                            Asteroide.ordenarPorDistancia(consulta);
+                                            Utilidades.aguardarEnter(leia);
+                                            break;
+                                        case 0:
+                                            Utilidades.limpaTela();
+                                            break;
+                                        default:
+                                            System.out.println("Opção inválida!");
+                                            Utilidades.aguardarEnter(leia);
+                                            break;
+                                        }
+                                    } catch (Exception e) {
+                                        System.out.println("Opção inválida! Digite apenas o número.");
                                         Utilidades.aguardarEnter(leia);
-                                        break;
-                                    case 2:
-                                        Utilidades.limpaTela();
-                                        Asteroide.ordenarPorVelocidade(consulta);
-                                        Utilidades.aguardarEnter(leia);
-                                        break;
-                                    case 3:
-                                        Utilidades.limpaTela();
-                                        Asteroide.ordenarPorDistancia(consulta);
-                                        Utilidades.aguardarEnter(leia);
-                                        break;
-                                    case 0:
-                                        Utilidades.limpaTela();
-                                        break;
-                                    default:
-                                        System.out.println("Opção inválida!");
-                                        Utilidades.aguardarEnter(leia);
-                                        break;
-                                    }
-                                } catch (Exception e) {
-                                    System.out.println("Opção inválida! Digite apenas o número.");
-                                    Utilidades.aguardarEnter(leia);
-                            }
-                        } while (subOption != 0);
+                                }
+                            } while (subOption != 0);
+                        }
                         break;
                     case 6:
                         Utilidades.limpaTela();
-                        String firstId = null, secondId = null;
-                        AsteroideModel firstAsteroide = null, secondAsteroide = null;
-                        do {
-                            firstId = Utilidades.lerId("Informe o ID do 1º asteroide:", leia);
-                            
-                            forceClose = (firstId == null);
-                            
-                            if(!forceClose){
-                                firstAsteroide = Asteroide.findAteroideByID(consulta, firstId);
-                                
-                                if(firstAsteroide == null) {
-                                    System.out.println("Asteroide não encontrado.");
-                                    Utilidades.aguardarEnter(leia);
-                                }
-                            }
-                        } while (!forceClose && firstAsteroide == null);
-                        
-                        while (!forceClose && secondAsteroide == null) {
-                            secondId = Utilidades.lerId("Informe o ID do 2º asteroide:", leia);
-                            
-                            forceClose = (secondId == null);
-
-                            if(!forceClose) {
-                                secondAsteroide = Asteroide.findAteroideByID(consulta, secondId);
-    
-                                if(secondAsteroide == null) {
-                                    System.out.println("Asteroide não encontrado.");
-                                    Utilidades.aguardarEnter(leia);
-                                }
-                            }
-                        }
-                        if(firstAsteroide != null && secondAsteroide != null) {
-                            List<AsteroideModel> asteroidesComparados = new ArrayList<>();
-                            asteroidesComparados.add(firstAsteroide);
-                            asteroidesComparados.add(secondAsteroide);
-                            Utilidades.limpaTela();
-                            Estatistica.exibirComparacaoAsteroides(asteroidesComparados);
+                        if (consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
                             Utilidades.aguardarEnter(leia);
+                        } else {
+                            String firstId = null, secondId = null;
+                            AsteroideModel firstAsteroide = null, secondAsteroide = null;
+                            do {
+                                firstId = Utilidades.lerId("Informe o ID do 1º asteroide:", leia);
+                                
+                                forceClose = (firstId == null);
+                                
+                                if(!forceClose){
+                                    firstAsteroide = Asteroide.findAteroideByID(consulta, firstId);
+                                    
+                                    if(firstAsteroide == null) {
+                                        System.out.println("Asteroide não encontrado.");
+                                        Utilidades.aguardarEnter(leia);
+                                    }
+                                }
+                            } while (!forceClose && firstAsteroide == null);
+                            
+                            while (!forceClose && secondAsteroide == null) {
+                                secondId = Utilidades.lerId("Informe o ID do 2º asteroide:", leia);
+                                
+                                forceClose = (secondId == null);
+
+                                if(!forceClose) {
+                                    secondAsteroide = Asteroide.findAteroideByID(consulta, secondId);
+        
+                                    if(secondAsteroide == null) {
+                                        System.out.println("Asteroide não encontrado.");
+                                        Utilidades.aguardarEnter(leia);
+                                    }
+                                }
+                            }
+                            if(firstAsteroide != null && secondAsteroide != null) {
+                                List<AsteroideModel> asteroidesComparados = new ArrayList<>();
+                                asteroidesComparados.add(firstAsteroide);
+                                asteroidesComparados.add(secondAsteroide);
+                                Utilidades.limpaTela();
+                                Estatistica.exibirComparacaoAsteroides(asteroidesComparados);
+                                Utilidades.aguardarEnter(leia);
+                            }
                         }
                         break;
                     case 7:
                         Utilidades.limpaTela();
-                        Estatistica.exibirRelatorio(consulta);
-                        Utilidades.aguardarEnter(leia);
+                        if (consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
+                            Utilidades.aguardarEnter(leia);
+                        } else {
+                            Utilidades.limpaTela();
+                            Estatistica.exibirRelatorio(consulta);
+                            Utilidades.aguardarEnter(leia);
+                        }
                         break;
                     case 8:
                         Utilidades.limpaTela();
@@ -187,32 +222,43 @@ public class App {
                         Utilidades.aguardarEnter(leia);
                         break;
                     case 9:
-                        String idAsteroide = "";
-                        AsteroideModel asteroideComparado = null;
-                        do {
-                            idAsteroide = Utilidades.lerId("Informe o ID do asteroide a ser comparado: ", leia);
-    
-                            forceClose = (idAsteroide == null);
-    
-                            if(!forceClose) {
-                                asteroideComparado = Asteroide.findAteroideByID(consulta, idAsteroide);
-                                if(asteroideComparado == null) {
-                                    System.out.println("Asteroide não encontrado.");
-                                    Utilidades.aguardarEnter(leia);
-                                }
-                            }
-                        } while (!forceClose && asteroideComparado == null);
-
-                        if(!forceClose) {
-                            Utilidades.limpaTela();
-                            Asteroide.compararDimensoes(asteroideComparado);
+                        Utilidades.limpaTela();
+                        if (consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
                             Utilidades.aguardarEnter(leia);
+                        } else {
+                            String idAsteroide = "";
+                            AsteroideModel asteroideComparado = null;
+                            do {
+                                idAsteroide = Utilidades.lerId("Informe o ID do asteroide a ser comparado: ", leia);
+        
+                                forceClose = (idAsteroide == null);
+        
+                                if(!forceClose) {
+                                    asteroideComparado = Asteroide.findAteroideByID(consulta, idAsteroide);
+                                    if(asteroideComparado == null) {
+                                        System.out.println("Asteroide não encontrado.");
+                                        Utilidades.aguardarEnter(leia);
+                                    }
+                                }
+                            } while (!forceClose && asteroideComparado == null);
+
+                            if(!forceClose) {
+                                Utilidades.limpaTela();
+                                Asteroide.compararDimensoes(asteroideComparado);
+                                Utilidades.aguardarEnter(leia);
+                            }
                         }
                         break;
                     case 10:
                         Utilidades.limpaTela();
-                        System.out.println("10 - Historico de aproximacoes");
-                        Utilidades.aguardarEnter(leia);
+                        if (consulta == null) {
+                            System.out.println("A consulta de asteroides está vazia. Faça uma primeira consulta através da opção 1!");
+                            Utilidades.aguardarEnter(leia);
+                        } else {
+                            System.out.println("10 - Historico de aproximacoes");
+                            Utilidades.aguardarEnter(leia);
+                        }
                         break;
                     case 0:
                         Utilidades.limpaTela();

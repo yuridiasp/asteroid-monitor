@@ -42,16 +42,14 @@ public class Asteroide {
 
         return null;
     }
-    public static void consultarDetalhes(Consulta consulta, String id, Scanner sc) {
-        AsteroideModel asteroide = Asteroide.findAteroideByID(consulta, id);
-
+    public static void consultarDetalhes(AsteroideModel asteroide) {
         if(asteroide == null) {
             System.out.println("Asteroide não encontrado.");
         } else {
             List<AsteroideModel> foundList = new ArrayList<>();
             foundList.add(asteroide);
             System.out.println("==========================================");
-            System.out.println("    Asteroid " + id + " encontrado:");
+            System.out.println("    Asteroid " + asteroide.id() + " encontrado:");
             Asteroide.exibirDetalhesAsteroid(asteroide);
         }
     }

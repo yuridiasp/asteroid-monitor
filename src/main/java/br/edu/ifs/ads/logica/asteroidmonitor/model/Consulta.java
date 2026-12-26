@@ -9,8 +9,12 @@ public class Consulta {
     private Map<String, String> params = new HashMap<>();
     private final RequestData request;
 
-    public Consulta(NasaEndpoint endpoint) {
-        this.request = new RequestData(endpoint);
+    public Consulta() {
+        this.request = new RequestData();
+    }
+
+    public void setEndpoint(NasaEndpoint endpoint) {
+        this.request.setEndpoint(endpoint);
     }
     public void setHttpCode(int httpCode) {
         this.request.setStatusCode(httpCode);
