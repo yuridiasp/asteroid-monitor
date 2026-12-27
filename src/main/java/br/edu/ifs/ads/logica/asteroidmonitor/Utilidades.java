@@ -8,12 +8,15 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Scanner;
 
@@ -138,6 +141,18 @@ public class Utilidades {
 
         return diferencaEntreDatas < janelaBusca;
     }
+    public static boolean validarPeriodo(LocalDate inicio, LocalDate fim) {
+        if(inicio == null)
+            throw new IllegalArgumentException("Data de início do período inválida");
+        if(fim == null)
+            throw new IllegalArgumentException("Data de fim do período inválida");
+        if (fim.isBefore(inicio))
+            throw new IllegalArgumentException("Data de início não pode ser posterior à data de fim do período.");
+        if (fim.isAfter(LocalDate.now()))
+            throw new IllegalArgumentException("Data de fim não pode ser posterior à data de hoje.");
+
+        return true;
+    }
     /**
      * Converte uma data do tipo String no formato dd/MM/yyyy em uma instância da classe LocalDate
      * @param data String de data no formato dd/MM/yyyy
@@ -259,5 +274,17 @@ public class Utilidades {
         return DateTimeFormatter
             .ofPattern(format)
             .withResolverStyle(ResolverStyle.STRICT);
+    }
+
+    public static Optional<LocalDate> dataAproximacao(OptionalDouble instanteEpoch) {
+        if (instanteEpoch.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(
+            Instant.ofEpochMilli((long) instanteEpoch.getAsDouble())
+                .atOffset(ZoneOffset.UTC)
+                .toLocalDate()
+        );
     }
 }

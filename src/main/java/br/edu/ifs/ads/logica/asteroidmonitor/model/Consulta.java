@@ -70,8 +70,7 @@ public class Consulta {
         this.params.put(K, V);
     }
 
-    @Override
-    public String toString() {
+    public String toStringFEED() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         String dataFormatada = (request.getInstante() != null) ? request.getInstante().format(fmt) : "N/A";
         String statusTexto = this.request.getSucesso() ? "SUCESSO" : "FALHA";
@@ -107,5 +106,93 @@ public class Consulta {
             params.isEmpty() ? "Nenhum" : params,
             resumoResposta
         );
+    }
+
+    public String toStringBrowse() {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String dataFormatada = (request.getInstante() != null) ? request.getInstante().format(fmt) : "N/A";
+        String statusTexto = this.request.getSucesso() ? "SUCESSO" : "FALHA";
+
+        // Limita o tamanho da resposta para não inundar o console
+        String resumoResposta = "Vazio";
+        if (this.getResponse() != null) {
+            NeoBrowseResponse response = NeoBrowseResponse.neoBrowseStringParse(this.getResponse());
+            String limpa = response.toString().replaceAll("\\s+", " ").trim();
+            resumoResposta = (limpa.length() > 200)
+                    ? limpa.substring(0, 200) + "... [truncado]"
+                    : limpa;
+        }
+
+        return String.format(
+            """
+            ========================================
+                CONSULTA HTTP [%s]
+            ----------------------------------------
+            Endpoint : %s
+            Data     : %s
+            Status   : %d (%s)
+            Latência : %.2f ms
+            Params   : %s
+            Resposta : %s
+            ========================================""",
+            statusTexto,
+            this.request.getEndpoint() != null ? this.request.getEndpoint().getPath() : "Não informado",
+            dataFormatada,
+            this.request.getStatusCode(),
+            statusTexto,
+            this.request.getLatenciaMs(),
+            params.isEmpty() ? "Nenhum" : params,
+            resumoResposta
+        );
+    }
+
+    public String toStringLOOKUP() {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        String dataFormatada = (request.getInstante() != null) ? request.getInstante().format(fmt) : "N/A";
+        String statusTexto = this.request.getSucesso() ? "SUCESSO" : "FALHA";
+
+        // Limita o tamanho da resposta para não inundar o console
+        String resumoResposta = "Vazio";
+        if (this.getResponse() != null) {
+            NeoLookupResponse response = NeoLookupResponse.neoLookupStringParse(this.getResponse());
+            String limpa = response.toString().replaceAll("\\s+", " ").trim();
+            resumoResposta = (limpa.length() > 200)
+                    ? limpa.substring(0, 200) + "... [truncado]"
+                    : limpa;
+        }
+
+        return String.format(
+            """
+            ========================================
+                CONSULTA HTTP [%s]
+            ----------------------------------------
+            Endpoint : %s
+            Data     : %s
+            Status   : %d (%s)
+            Latência : %.2f ms
+            Params   : %s
+            Resposta : %s
+            ========================================""",
+            statusTexto,
+            this.request.getEndpoint() != null ? this.request.getEndpoint().getPath() : "Não informado",
+            dataFormatada,
+            this.request.getStatusCode(),
+            statusTexto,
+            this.request.getLatenciaMs(),
+            params.isEmpty() ? "Nenhum" : params,
+            resumoResposta
+        );
+    }
+
+    @Override
+    public String toString() {
+        if(this.getEndpoint() == NasaEndpoint.NEO_FEED)
+            return toStringFEED();
+        if(this.getEndpoint() == NasaEndpoint.NEO_BROWSE)
+            return toStringBrowse();
+        if(this.getEndpoint() == NasaEndpoint.NEO_LOOKUP)
+            return toStringLOOKUP();
+        else
+            return "Método toString não implementado para o endpoint solicitado.";
     }
 }

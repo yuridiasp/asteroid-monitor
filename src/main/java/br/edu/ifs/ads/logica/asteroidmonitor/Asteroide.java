@@ -6,13 +6,16 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Aproximacao;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.AsteroideModel;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.Navigation;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoLookupResponse;
 
 public class Asteroide {
     public static Map<String, AsteroideModel> consolidarAsteroides(NeoFeedResponse response) {
@@ -125,7 +128,7 @@ public class Asteroide {
             System.out.println(String.format("ID: %s | Nome: %s\n", asteroide.id(), asteroide.nome()));
             System.out.println(String.format("Diâmetro Médio: %.2f km\n", diametro));
             System.out.println(String.format("Classificação: %s\n", classificacao));
-            System.out.println(String.format("Velocidade: %s km\\h\n", asteroide.maiorVelocidadeKmH().getAsDouble()));
+            System.out.println(String.format("Velocidade: %s km/h\n", asteroide.maiorVelocidadeKmH().getAsDouble()));
             System.out.println(String.format("Distância: %s km\n", asteroide.menorDistanciaKm().getAsDouble()));
             System.out.println("==========================================");
         }
@@ -190,5 +193,86 @@ public class Asteroide {
         System.out.printf("Torre Eiffel................... %,.2f vezes%n", diametroMedio > 0.0 ? diametroMedio / torreEiffel : 0.0);
         System.out.println("");
         System.out.println("==================================================");
+    }
+    public static void exibirListaAproximacoes(List<Aproximacao> aproximacoes, String subtitle, Navigation nav) {
+        System.out.println("==========================================================");
+        System.out.println("            HISTÓRICO DE APROXIMAÇÕES");
+        System.out.println("==========================================================");
+        System.out.println("");
+        System.out.println(subtitle);
+        System.out.println("");
+        if(nav.getTotalRegistros() > 0) {
+            System.out.println("Data          Velocidade (km/h)        Distância (km)");
+            System.out.println("----------------------------------------------------------");
+            for(int i = (nav.getLimite() * nav.getCurrentPage()) - nav.getLimite(); (i < nav.getTotalRegistros() && i < (nav.getLimite() * nav.getCurrentPage())); i++) {
+                System.out.printf("%s            %s          %s%n", aproximacoes.get(i).data(), aproximacoes.get(i).velocidadeKmH(), aproximacoes.get(i).distanciaKm());
+            }
+            System.out.println("");
+            System.out.println("----------------------------------------------------------");
+            System.out.printf("Página %d de %d | Total: %d registros%n", nav.getCurrentPage(), nav.getLastPage(), nav.getTotalRegistros());
+            System.out.println("");
+            if(nav.canNextPage())
+                System.out.println("[1] Próxima página");
+            if(nav.canPreviousPage())
+                System.out.println("[2] Página anterior");
+            System.out.println("[0] Voltar");
+        } else {
+            System.out.println("Não há informações de aproximação para o asteroide/período informado.");
+        }
+        System.out.println("");
+        System.out.println("==========================================================");
+        System.out.println("Selecione uma opção: ");
+    }
+    public static Navigation hAListarTodasAproximacoes(NeoLookupResponse response, Navigation currentNav) {
+        String title = "[TODAS AS APROXIMAÇÕES]";
+
+        Navigation nav = new Navigation(response.aproximacoes().size(), currentNav.getCurrentPage());
+
+        exibirListaAproximacoes(response.aproximacoes(), title, nav);
+
+        return nav;
+    }
+    public static Navigation hAListarAproximacoesPassadas(NeoLookupResponse response, Navigation currentNav) {
+        List<Aproximacao> aproximacoesPassadas = response
+            .aproximacoes()
+            .stream()
+            .filter(a -> LocalDate.parse(a.data()).isBefore(LocalDate.now()))
+            .toList();
+        String title = "[APROXIMAÇÕES PASSADAS]";
+
+        Navigation nav = new Navigation(aproximacoesPassadas.size(), currentNav.getCurrentPage());
+
+        exibirListaAproximacoes(aproximacoesPassadas, title, nav);
+
+        return nav;
+    }
+    public static Navigation hAListarAproximacoesFuturas(NeoLookupResponse response, Navigation currentNav) {
+        List<Aproximacao> aproximacoesFuturas = response
+            .aproximacoes()
+            .stream()
+            .filter(a -> LocalDate.parse(a.data()).isAfter(LocalDate.now()))
+            .toList();
+        String title = "[APROXIMAÇÕES FUTURAS]";
+
+        Navigation nav = new Navigation(aproximacoesFuturas.size(), currentNav.getCurrentPage());
+
+        exibirListaAproximacoes(aproximacoesFuturas, title, nav);
+
+        return nav;
+    }
+    public static Navigation hAConsultarProximacoesPorPeriodo(NeoLookupResponse response, LocalDate inicio, LocalDate fim, Navigation currentNav) {
+        List<Aproximacao> aproximacoesPorPeriodo = response
+            .aproximacoes()
+            .stream()
+            .filter(a -> LocalDate.parse(a.data()).isAfter(inicio) && LocalDate.parse(a.data()).isBefore(fim))
+            .toList();
+
+        Navigation nav = new Navigation(aproximacoesPorPeriodo.size(), currentNav.getCurrentPage());
+
+        String title = "[APROXIMAÇÕES POR PERÍODO] " + inicio + " | " + fim;
+
+        exibirListaAproximacoes(aproximacoesPorPeriodo, title, nav);
+
+        return nav;
     }
 }

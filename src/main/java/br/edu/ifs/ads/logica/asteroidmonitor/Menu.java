@@ -2,6 +2,7 @@ package br.edu.ifs.ads.logica.asteroidmonitor;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
+import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoLookupResponse;
 
 public class Menu {
     public static void exibirMenuPrincipal(Consulta consulta) {
@@ -48,15 +49,25 @@ public class Menu {
         System.out.println("0 - Voltar");
         System.out.println("Selecione uma opção: ");
     }
-    public static void exibirHistoricoAproximacoesSubMenu() {
+    public static void exibirHistoricoAproximacoesSubMenu(Consulta consulta) {
         System.out.println("==================================================");
-        System.out.println("        HISTÓRICO DE APROXIMAÇÕES");
+        System.out.println("    HISTÓRICO DE APROXIMAÇÕES");
         System.out.println("==================================================");
-        System.out.println("1 - Listar todas as aproximações");
-        System.out.println("2 - Listar aproximações passadas");
-        System.out.println("3 - Listar aproximações futuras");
-        System.out.println("4 - Consultar aproximações por período");
-        System.out.println("5 - Exibir estatísticas históricas");
+        System.out.println("");
+        if(consulta == null) {
+            System.out.println("1 - Pesquisar asteroide pelo ID");
+        } else {
+            NeoLookupResponse response = NeoLookupResponse.neoLookupStringParse(consulta.getResponse());
+            System.out.printf("Asteroide: %s%n", response.nome());
+            System.out.printf("ID: %s%n", response.id());
+            System.out.println("");
+            System.out.println("1 - Pesquisar outro asteroide pelo ID");
+        }
+        System.out.println("2 - Listar todas as aproximações");
+        System.out.println("3 - Listar aproximações passadas");
+        System.out.println("4 - Listar aproximações futuras");
+        System.out.println("5 - Consultar aproximações por período");
+        System.out.println("6 - Exibir estatísticas históricas");
         System.out.println("0 - Voltar");
         System.out.println("Selecione uma opção: ");
     }
