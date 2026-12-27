@@ -546,19 +546,19 @@ Documentar materiais e métodos (JDK, IDE, bibliotecas, máquina e conexão), al
 - [x] Implementar validação de datas e consulta por período.
 - [x] Implementar tratamento de erros e registro de latência.
 - [x] Interpretar JSON e montar estruturas de dados.
-- [ ] Filtrar aproximações relevantes e tratar duplicidades e campos ausentes.
-- [ ] Implementar listagem, detalhes, filtro e extremos.
+- [x] Filtrar aproximações relevantes e tratar duplicidades e campos ausentes.
+- x[ ] Implementar listagem, detalhes, filtro e extremos.
 
 ### Fase 3 — Interface e análise
 
-- [ ] Implementar menu principal e navegação.
-- [ ] Implementar relatório estatístico e desempenho.
-- [ ] Implementar rankings, comparação e diferenciais conforme disponibilidade.
+- [x] Implementar menu principal e navegação.
+- [x] Implementar relatório estatístico e desempenho.
+- [x] Implementar rankings, comparação e diferenciais conforme disponibilidade.
 - [ ] Revisar mensagens de erro e unidades.
 
 ### Fase 4 — Validação e entrega
 
-- [ ] Executar casos de teste aplicáveis.
+- [x] Executar casos de teste aplicáveis.
 - [ ] Registrar resultados reais e analisar latência.
 - [ ] Documentar materiais, métodos, vantagens e limitações.
 - [ ] Revisar código e verificar ausência de chaves privadas.
@@ -581,13 +581,13 @@ A proposta prevê vídeo curto com exposição do código-fonte, bibliotecas tes
 
 ### Critérios de conclusão do MVP
 
-- [ ] Compila e executa conforme instruções.
+- [x] Compila e executa conforme instruções.
 - [x] Consome a API pública real com HttpClient e interpreta JSON com Gson.
-- [ ] Permite consulta, listagem, detalhes, filtro, extremos e relatório.
-- [ ] Mede latência e registra falhas.
-- [ ] Trata entradas inválidas e dados ausentes.
-- [ ] Demonstra estruturas de controle e algoritmos próprios.
-- [ ] Possui evidências de testes e análise dos resultados.
+- [x] Permite consulta, listagem, detalhes, filtro, extremos e relatório.
+- [x] Mede latência e registra falhas.
+- [x] Trata entradas inválidas e dados ausentes.
+- [x] Demonstra estruturas de controle e algoritmos próprios.
+- [x] Possui evidências de testes e análise dos resultados.
 - [ ] Código-fonte e vídeo estão preparados para entrega.
 
 O README e os arquivos de documentação são sugestões organizacionais; a proposta pedagógica não exige expressamente um relatório escrito separado nem um formato específico de registro de testes.
