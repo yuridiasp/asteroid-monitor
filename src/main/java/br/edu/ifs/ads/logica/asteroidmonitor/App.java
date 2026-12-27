@@ -19,8 +19,7 @@ public class App {
         int option = -1;
         Scanner leia = new Scanner(System.in);
         List<RequestData> requests = new ArrayList<>();
-        Consulta consultaFEED = null, consultaLOOKUP = new Consulta();
-        consultaLOOKUP.setResponse(TestJson.RetornaJSONLOOKUPFicticio());
+        Consulta consultaFEED = null, consultaLOOKUP = null;
         do {
             try {
                 Utilidades.limpaTela();
