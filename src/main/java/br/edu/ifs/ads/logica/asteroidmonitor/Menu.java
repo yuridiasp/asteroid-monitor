@@ -5,13 +5,16 @@ import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoFeedResponse;
 import br.edu.ifs.ads.logica.asteroidmonitor.model.NeoLookupResponse;
 
 public class Menu {
-    public static void exibirMenuPrincipal(Consulta consulta) {
+    public static void exibirMenuPrincipal(Consulta consulta, Consulta healthCheck) {
+        final String info = healthCheck != null && healthCheck.getSuccess() ? "ONLINE" : "OFFLINE";
+        final String detail = healthCheck != null &&  healthCheck.getSuccess() ? "conectado" : "desconectado";
+
         System.out.println("============================================");
         System.out.println("ASTEROID MONITOR");
         System.out.println("Near Earth Objects Monitoring System");
         System.out.println("============================================");
         System.out.println("");
-        System.out.println("[ONLINE] Serviço NASA NeoWs conectado");
+        System.out.printf("[%s] Serviço NASA NeoWs %s%n", info, detail);
         System.out.println("");
         
         if(consulta == null) 

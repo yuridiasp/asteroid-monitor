@@ -7,18 +7,24 @@ import java.util.Map;
 import java.util.StringJoiner;
 
 public enum NasaEndpoint {
-    NEO_FEED("/neo/rest/v1/feed", "Asteroides próximos por período"),
-    NEO_LOOKUP("/neo/rest/v1/neo/", "Detalhes de um asteroide específico"),
-    NEO_BROWSE("/neo/rest/v1/neo/browse", "Lista geral de asteroides"),
-    APOD("/planetary/apod", "Foto Astronômica do Dia");
+    NEO_FEED("Neo_FEED", "/neo/rest/v1/feed", "Asteroides próximos por período"),
+    NEO_LOOKUP("Neo_LOOKUP", "/neo/rest/v1/neo/", "Detalhes de um asteroide específico"),
+    NEO_BROWSE("Neo_BROWSE", "/neo/rest/v1/neo/browse", "Lista geral de asteroides"),
+    APOD("APOD", "/planetary/apod", "Foto Astronômica do Dia");
 
     private static final String BASE_URL = "https://api.nasa.gov";
     private final String path;
     private final String descricao;
+    private final String name;
 
-    NasaEndpoint(String path, String descricao) {
+    NasaEndpoint(String name, String path, String descricao) {
+        this.name = name;
         this.path = path;
         this.descricao = descricao;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public String getPath() {

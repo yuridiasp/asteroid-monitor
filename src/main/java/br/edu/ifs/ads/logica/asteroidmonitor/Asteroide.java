@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -30,20 +31,19 @@ public class Asteroide {
     }
     public static AsteroideModel findAteroideByID(Consulta consulta, String id) {
         NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
-        List<AsteroideModel> todosAsteroides = response.asteroidesPorData()
+        AsteroideModel asteroide = response.asteroidesPorData()
             .values()
             .stream()
             .flatMap(List::stream)
-            .toList();
+            .filter(a -> a.id().equals(id))
+            .findFirst()
+                .orElse(null);
 
-        for (int i = 0; i < todosAsteroides.size(); i++) {
-            if(todosAsteroides.get(i).id().equals(id))
-                return todosAsteroides.get(i);
-        }
-
-        return null;
+        return asteroide;
     }
-    public static void consultarDetalhes(AsteroideModel asteroide) {
+    public static AsteroideModel consultarDetalhes(Consulta consulta, String id) {
+        AsteroideModel asteroide = findAteroideByID(consulta, id);
+
         if(asteroide == null) {
             System.out.println("Asteroide não encontrado.");
         } else {
@@ -53,6 +53,8 @@ public class Asteroide {
             System.out.println("    Asteroid " + asteroide.id() + " encontrado:");
             Asteroide.exibirDetalhesAsteroid(asteroide);
         }
+
+        return asteroide;
     }
     public static List<AsteroideModel> filtrarPerigosos(Consulta consulta) {
         NeoFeedResponse response = NeoFeedResponse.neoFeedStringParse(consulta.getResponse());
@@ -132,9 +134,7 @@ public class Asteroide {
             System.out.println("==========================================");
         }
     }
-    public static void exibirDetalhesAsteroid(AsteroideModel asteroide) {
-        DateTimeFormatter formatter = Utilidades.getDateFormatter();
-        
+    public static void exibirDetalhesAsteroid(AsteroideModel asteroide) {        
         double diametro = (asteroide.diametro() != null) ? (asteroide.diametro().quilometros().minimo() + asteroide.diametro().quilometros().maximo()) / 2 : 0.0;
         String classificacao = asteroide.perigoso() ? "Potencialmente Perigoso" : "Seguro";
 
@@ -155,7 +155,7 @@ public class Asteroide {
                     ? Double.parseDouble(aproximacoes.get(j).velocidade().kmPorHora()) : 0.0;
                 double distancia = (aproximacoes.get(j).distancia() != null) 
                     ? Double.parseDouble(aproximacoes.get(j).distancia().quilometros()) : 0.0;
-                System.out.println("  -> Data de Aproximação: " + data.format(formatter));
+                System.out.println("  -> Data de Aproximação: " + Utilidades.converterDateToString(data));
                 System.out.println(String.format("     Velocidade Relativa: %,.2f km/h\n", velocidade));
                 System.out.println(String.format("     Distância da Terra: %,.2f km\n", distancia));
                 if (j < aproximacoes.size() - 1) {
@@ -204,7 +204,7 @@ public class Asteroide {
             System.out.println("Data          Velocidade (km/h)        Distância (km)");
             System.out.println("----------------------------------------------------------");
             for(int i = (nav.getLimite() * nav.getCurrentPage()) - nav.getLimite(); (i < nav.getTotalRegistros() && i < (nav.getLimite() * nav.getCurrentPage())); i++) {
-                System.out.printf("%s            %s          %s%n", aproximacoes.get(i).data(), aproximacoes.get(i).velocidadeKmH(), aproximacoes.get(i).distanciaKm());
+                System.out.printf("%s            %s          %s%n", Utilidades.converterDateToString(Utilidades.dataAproximacao(OptionalLong.of(aproximacoes.get(i).instanteEpoch()))), aproximacoes.get(i).velocidadeKmH(), aproximacoes.get(i).distanciaKm());
             }
             System.out.println("");
             System.out.println("----------------------------------------------------------");

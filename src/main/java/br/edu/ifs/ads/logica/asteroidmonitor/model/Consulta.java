@@ -5,6 +5,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
+import br.edu.ifs.ads.logica.asteroidmonitor.Utilidades;
+
 public class Consulta {
     private Map<String, String> params = new HashMap<>();
     private final RequestData request;
@@ -35,7 +37,7 @@ public class Consulta {
         return request;
     }
     public String getPeriodo() {
-        return String.format("%s | %s", this.getParams().get("inicio"), this.getParams().get("fim"));
+        return String.format("%s | %s", Utilidades.converterDateToString(Utilidades.converterStringToDate(this.getParams().get("inicio"), "uuuu-MM-dd")), Utilidades.converterDateToString(Utilidades.converterStringToDate(this.getParams().get("fim"), "uuuu-MM-dd")));
     }
 
     public NasaEndpoint getEndpoint() {
@@ -91,6 +93,7 @@ public class Consulta {
                 CONSULTA HTTP [%s]
             ----------------------------------------
             Endpoint : %s
+            Caminho  : %s
             Data     : %s
             Status   : %d (%s)
             Latência : %.2f ms
@@ -98,6 +101,7 @@ public class Consulta {
             Resposta : %s
             ========================================""",
             statusTexto,
+            this.request.getEndpoint() != null ? this.request.getEndpoint().getName() : "Não informado",
             this.request.getEndpoint() != null ? this.request.getEndpoint().getPath() : "Não informado",
             dataFormatada,
             this.request.getStatusCode(),

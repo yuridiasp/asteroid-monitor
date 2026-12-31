@@ -18,6 +18,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalLong;
 import java.util.Scanner;
 
 import br.edu.ifs.ads.logica.asteroidmonitor.model.Consulta;
@@ -51,14 +52,56 @@ public class Utilidades {
      * @param unidade
      * @return String
      */
+    public static String formatarValor(double valor, String unidade) {
+        return String.format(
+            Locale.forLanguageTag("pt-BR"),
+            "%,.2f %s",
+            valor,
+            unidade
+        );
+    }
+    /**
+     * Sobre carga do método {@link #formatarValor(double, String) formatarValor} que recebe um OptionalLong e sem unidade
+     * @param valor
+     * @param unidade
+     * @return String
+     */
+    public static String formatarValor(OptionalLong valor) {
+        return valor.isPresent()
+            ? String.format(Locale.forLanguageTag("pt-BR"), "%,.2f", valor)
+            : "N/D";
+    }
+    /**
+     * Sobre carga do método {@link #formatarValor(double, String) formatarValor} que recebe um OptionalLong
+     * @param valor
+     * @param unidade
+     * @return String
+     */
+    public static String formatarValor(OptionalLong valor, String unidade) {
+        return valor.isPresent()
+            ? formatarValor(valor.getAsLong(), unidade)
+            : "N/D";
+    }
+    /**
+     * Sobre carga do método {@link #formatarValor(double, String) formatarValor} que recebe um OptionalDouble
+     * @param valor
+     * @param unidade
+     * @return String
+     */
     public static String formatarValor(OptionalDouble valor, String unidade) {
         return valor.isPresent()
-            ? String.format(
-                Locale.forLanguageTag("pt-BR"),
-                "%,.2f %s",
-                valor.getAsDouble(),
-                unidade
-            )
+            ? formatarValor(valor.getAsDouble(), unidade)
+            : "N/D";
+    }
+    /**
+     * Sobre carga do método {@link #formatarValor(double, String) formatarValor} que recebe um OptionalDouble e sem unidade
+     * @param valor
+     * @param unidade
+     * @return String
+     */
+    public static String formatarValor(OptionalDouble valor) {
+        return valor.isPresent()
+            ? String.format(Locale.forLanguageTag("pt-BR"), "%,.2f", valor)
             : "N/D";
     }
     /**
@@ -148,8 +191,6 @@ public class Utilidades {
             throw new IllegalArgumentException("Data de fim do período inválida");
         if (fim.isBefore(inicio))
             throw new IllegalArgumentException("Data de início não pode ser posterior à data de fim do período.");
-        if (fim.isAfter(LocalDate.now()))
-            throw new IllegalArgumentException("Data de fim não pode ser posterior à data de hoje.");
 
         return true;
     }
@@ -159,14 +200,42 @@ public class Utilidades {
      * @return uma instância da classe LocalDate ou null se formato inválido
      */
     public static LocalDate converterStringToDate(String data) {
-        DateTimeFormatter formatter = DateTimeFormatter
-            .ofPattern("dd/MM/uuuu")
-            .withResolverStyle(ResolverStyle.STRICT);
+        DateTimeFormatter formatter = getDateFormatter();
 
         try {
             return LocalDate.parse(data, formatter);
         } catch (DateTimeParseException e) {
             return null;
+        }
+    }
+    public static LocalDate converterStringToDate(String data, String parttern) {
+        DateTimeFormatter formatter = getDateFormatter(parttern);
+
+        try {
+            return LocalDate.parse(data, formatter);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+    public static String converterDateToString(LocalDate data) {
+        DateTimeFormatter formatter = getDateFormatter();
+
+        try {
+            return data.format(formatter);
+        } catch (Exception e) {
+            return "N/D";
+        }
+    }
+    public static String converterDateToString(Optional<LocalDate> data) {
+        DateTimeFormatter formatter = getDateFormatter();
+
+        try {
+            if (data.isPresent()) {
+                return data.get().format(formatter);
+            }
+            return "N/D";
+        } catch (Exception e) {
+            return "N/D";
         }
     }
     /**
@@ -276,6 +345,17 @@ public class Utilidades {
             .withResolverStyle(ResolverStyle.STRICT);
     }
 
+    public static Optional<LocalDate> dataAproximacao(OptionalLong instanteEpoch) {
+        if (instanteEpoch.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(
+            Instant.ofEpochMilli((long) instanteEpoch.getAsLong())
+                .atOffset(ZoneOffset.UTC)
+                .toLocalDate()
+        );
+    }
     public static Optional<LocalDate> dataAproximacao(OptionalDouble instanteEpoch) {
         if (instanteEpoch.isEmpty()) {
             return Optional.empty();
